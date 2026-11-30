@@ -13,3 +13,5 @@ export function PageTextProvider({admin,children}:{admin:boolean;children:React.
 }
 export function EditableText({id}:{id:string}){const ctx=useContext(Context),base=SITE_COPY[id]||'',text=ctx.values[id]??base;if(!ctx.admin||!ctx.editing)return <>{text}</>;return <span className="editable-copy" role="button" tabIndex={0} title="Redigera text" onClick={e=>{e.preventDefault();e.stopPropagation();ctx.open({key:id,body:text})}} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();ctx.open({key:id,body:text})}}}>{text}</span>}
 export function ManualTextEdit({target,title,body,onSaved}:{target:string;title:string;body:string;onSaved:()=>void}){const ctx=useContext(Context);return ctx.admin?<button className="manual-edit" onClick={()=>ctx.open({key:target,title,body,manual:true,onSaved})}>✎ Redigera detta kapitel</button>:null}
+
+export function useTextAdmin(){return useContext(Context).admin;}

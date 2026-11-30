@@ -1,0 +1,5 @@
+import {LexiconEntry,LexiconSpan} from './lexicon';
+export function safeLexiconHref(href:string){return /^(https?:\/\/|#\/)/i.test(href)&&!/[\u0000-\u0020]/.test(href)?href:undefined;}
+/** Plain text and explicit links only; HTML is never interpreted. */
+export function parseLexiconText(body:string):LexiconSpan[][]{return body.trim().split(/\n\s*\n/).map(paragraph=>{const spans:LexiconSpan[]=[];const regex=/\[([^\]\n]+)\]\(([^)\n]+)\)/g;let offset=0;for(const match of paragraph.matchAll(regex)){if(match.index!>offset)spans.push({text:paragraph.slice(offset,match.index)});const target=match[2];if(target.startsWith('term:'))spans.push({text:match[1],term:target.slice(5)});else if(safeLexiconHref(target))spans.push({text:match[1],href:target});else spans.push({text:match[0]});offset=match.index!+match[0].length;}if(offset<paragraph.length)spans.push({text:paragraph.slice(offset)});return spans;});}
+export function lexiconText(entry:LexiconEntry){return entry.paragraphs.map(p=>p.map(s=>s.term?'['+s.text+'](term:'+s.term+')':s.href?'['+s.text+']('+s.href+')':s.text).join('')).join('\n\n');}
