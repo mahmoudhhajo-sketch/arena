@@ -55,7 +55,7 @@ export function registerCoachLicense(app:Express){
  }catch(e:any){res.status(400).json({error:e.message})}});
  app.use('/api', (req:any,res,next)=>{
   if(!req.arenaUser||req.arenaUser.guest)return next();
-  const path=req.path,watched=/^\/(player-detail\/|club-detail\/|match\/|economy\/|lineup-presets\/|match-plan\/|clubs\/[^/]+\/training$)/.test(path);
+  const path=req.path,watched=path==='/recruitment'||path.startsWith('/scout/')||/^\/(player-detail\/|club-detail\/|match\/|economy\/|lineup-presets\/|match-plan\/|clubs\/[^/]+\/training$)/.test(path);
   if(!watched)return next();
   const json=res.json.bind(res);
   res.json=((data:any)=>{
@@ -64,6 +64,8 @@ export function registerCoachLicense(app:Express){
     const state=await record('coach-license-'+req.arenaUser.userId);if(state?.status!=='active')return;
     const ids:string[]=[];
     if(req.method==='GET'){
+     if(path==='/recruitment')ids.push('coach');
+     if(path.startsWith('/scout/'))ids.push('scout');
      if(path.startsWith('/player-detail/')){if(data.owned)ids.push('player');if(data.auction&&!data.owned)ids.push('market');}
      if(path.startsWith('/economy/'))ids.push('economy');
      if(path.startsWith('/club-detail/')){const c=await context(req.arenaUser.userId);if(c?.next&&data.id===(c.next.homeId===c.club.id?c.next.awayId:c.next.homeId))ids.push('opponent');}

@@ -1,3 +1,7 @@
+import {applyPreparedMagic,heavyBallFactor,PreparedMagic} from './preparedMagic';
+import {flightProbability,dragonFearStrength} from './fear';
+import {arenaFearCommentary} from './arenaAtmosphere';
+import {cupDecision} from './cup';
 import {cantaniringRetaliation,cantaniringCommentary} from './cantaniring';
 
 // Keep decisive interventions at their existing rate; ordinary ball actions get half that chance.
@@ -8,7 +12,7 @@ export function luckAmuletProbability(reason: string): number {
 import {weatherEffects} from './weather';
 import {attendanceDemand,arenaConfidence} from './economy';
 import {describeEvent} from './commentary';
-import {activeSpells,SPELLS,spellById} from '../constants/spells';
+import {activeSpells,SPELLS,spellById,consumeSpellProtection,temporaryMatchEquipment} from '../constants/spells';
 import {effectiveAttributes} from '../constants/market';
 import {
   Club,
@@ -100,19 +104,24 @@ export function simulateMatch(
   awayPlayers: Player[],
   seed = Date.now(),
   underlag: PitchUnderlag = 'Gräs',
-  weatherInput?: { temp: number; condition: string; wind: number; cloudiness?:number; precipitation?:number; basketsBlocked?:boolean;chainsBlocked?:boolean;spells?:string[] },
+  weatherInput?: { temp: number; condition: string; wind: number; cloudiness?:number; precipitation?:number; cup?:boolean;neutral?:boolean;attendanceClub?:any;basketsBlocked?:boolean;chainsBlocked?:boolean;spells?:string[];preparedMagic?:PreparedMagic[] },
   crowdEffects:{portSurcharge:number;fanFactor:number}={portSurcharge:0,fanFactor:1},
   fixtureAdjustment?: {losingSide: "home"|"away";stopMinute:number}
 ): MatchReport {
   const rng = new SeededRNG(seed);
+  const magicProtectionUsed=new Map<string,number>();
 
-  const weather = weatherInput || {
+  const weather = weatherInput ? structuredClone(weatherInput) : {
     temp: 6 + rng.nextInt(-3, 14),
     condition: rng.next() > 0.6 ? 'Regn' : rng.next() > 0.3 ? 'Molnigt' : 'Klart',
     wind: rng.nextInt(1, 8),
   };
 
-  const attendance=(weather as any)?.friendly?0:Math.round(calculateAttendance(homeClub,awayClub,(homeClub.lineup?.intrade??8)+crowdEffects.portSurcharge,homeClub.arena?.capacity||30000,rng.next())*crowdEffects.fanFactor);
+  // All spell mutations live inside detached match inputs, never in stored player skills.
+  homeClub=structuredClone(homeClub);awayClub=structuredClone(awayClub);homePlayers=structuredClone(homePlayers);awayPlayers=structuredClone(awayPlayers);
+  for(const p of [...homePlayers,...awayPlayers])p.artifacts=temporaryMatchEquipment(p.artifacts);
+  const appliedMagic=applyPreparedMagic(homeClub,awayClub,homePlayers,awayPlayers,weather,underlag,weatherInput?.preparedMagic||[],()=>rng.next());underlag=appliedMagic.surface as PitchUnderlag;
+  const attendance=Math.min(homeClub.arena?.capacity||30000,(weather as any)?.friendly?0:Math.round(calculateAttendance(weatherInput?.attendanceClub?{...homeClub,...weatherInput.attendanceClub}:homeClub,awayClub,(homeClub.lineup?.intrade??8)+crowdEffects.portSurcharge,homeClub.arena?.capacity||30000,rng.next())*crowdEffects.fanFactor*((weather as any).crowdMagic?1.15:1)));
   // Build active field squads (Starters & Reserves)
   function buildSquad(
     club: Club,
@@ -192,7 +201,7 @@ export function simulateMatch(
   const focused=(club:Club)=>Object.values(club.lineup?.tactics||{}).filter(t=>t!=='Normal').length;
   const tacticalFactor=(p:ActivePlayerState)=>{const own=clubFor(p),opponent=own===homeClub?awayClub:homeClub;return 1+Math.max(0,own.coach?.tacticsBonus||0)*.012+focused(opponent)*.015;};
   const effort=(p:ActivePlayerState,cost:number)=>fatigue.set(p.player.id,(fatigue.get(p.player.id)||0)+cost*(10/Math.max(1,(homeSquad.active.some(a=>a.player.id===p.player.id)?homeSquad:awaySquad).active.length))*climate.fatigueFactor/(1+p.player.attributes.kondition*.14));
-  const skill=(p:ActivePlayerState,k:string)=>Math.max(0,Number((p.player.attributes as any)[k]))*(.75+p.player.form/64)*Math.max(.55,1-(fatigue.get(p.player.id)||0))*(k==='aggressivitet'||k==='tuffhet'?1:arenaConfidence(p.player.attributes.tuffhet,homeClub.arena?.ara||0,homeClub.arena?.skrack||0,attendance,homeSquad.active.includes(p)).multiplier)*surfaceRaceFactor(p.player.race,underlag)*(activePeriod===5&&moraleWinner===(homeSquad.active.includes(p)?'home':'away')?1.10:1)*(k==='markering'?tacticalFactor(p):1);
+  const skill=(p:ActivePlayerState,k:string)=>Math.max(0,Number((p.player.attributes as any)[k]))*(.75+p.player.form/64)*Math.max(.55,1-(fatigue.get(p.player.id)||0))*(weatherInput?.neutral||k==='aggressivitet'||k==='tuffhet'?1:arenaConfidence(p.player.attributes.tuffhet,homeClub.arena?.ara||0,homeClub.arena?.skrack||0,attendance,homeSquad.active.includes(p)).multiplier)*surfaceRaceFactor(p.player.race,underlag)*(activePeriod===5&&moraleWinner===(homeSquad.active.includes(p)?'home':'away')?1.10:1)*(k==='markering'?tacticalFactor(p):1);
   const local=(squad:ActivePlayerState[],row:number,col:number)=>squad.filter(p=>p.slotKey!=='goal'&&p.fieldRow===row&&p.fieldCol===col);
   const pickWeighted=(pool:ActivePlayerState[],weights:number[])=>{let roll=rng.next()*weights.reduce((a,b)=>a+b,0);for(let i=0;i<pool.length;i++){roll-=weights[i];if(roll<=0)return pool[i]}return pool[pool.length-1]};
   // Missing players make every non-violent ball contest harder. Local marking and
@@ -237,6 +246,7 @@ export function simulateMatch(
   for(const [side,club,ps] of [['home',homeClub,homePlayers],['away',awayClub,awayPlayers]] as const)for(const p of ps.filter(p=>p.isMercenary&&!p.isDeceased))events.push({id:'mercenary-'+side+'-'+p.id,period:0,minute:0,type:'PREMATCH',teamSide:side,playerId:p.id,playerName:p.name,text:club.name+' låter täckelset falla: '+p.name+' har hyrts in som fribrytare för kvällens drabbning.',important:true} as any);
   for(const [side,ps] of [['home',homePlayers],['away',awayPlayers]] as const)for(const p of ps.filter(p=>!p.isDeceased))for(const spell of activeSpells(p.artifacts))events.push({id:'magic-'+side+'-'+p.id+'-'+spell.id,period:0,minute:0,type:'PREMATCH',teamSide:side,playerId:p.id,playerName:p.name,text:p.name+({'elf':' står stilla medan löven viskar kring spelarens händer. ','orc':' slår näven mot bröstet medan en mörkröd glöd vaknar under huden. ','dwarf':' tecknar en runa i marken; stenen svarar med ett dovt dån. ','human':' höjer blicken mot läktarnas baner när ett blekt sken samlas kring axlarna. ','goblin':' knyter en vindlande tråd kring handleden och ler åt något ingen annan kan se. ','troll':' böjer huvudet; ett uråldrigt muller tycks stiga ur jorden. '}[p.race]||' känner en främmande kraft vakna. ')+spell.name+' har väckts inför avkast.',important:true} as any);
   for(const [side,squad] of [['home',homeSquad],['away',awaySquad]] as const){const eligible=new Set([...squad.active.map(p=>p.player.id),...Array.from(squad.reservesBySlot.values()).flat().map(p=>p.id)]);for(const p of (side==='home'?homePlayers:awayPlayers).filter(p=>eligible.has(p.id)))if(p.artifacts.some(a=>a.startsWith('effect:dragon-blood:')&&Number(a.split(':')[2])>Date.now()))events.push({id:'dragon-'+p.id,period:0,minute:0,type:'PREMATCH',teamSide:side,playerId:p.id,playerName:p.name,text:p.name+' bär ännu drakblodets hetta i ådrorna. Brygdens kraft följer spelaren in i matchen.',important:true} as any);}
+  events.push(...appliedMagic.notices);
   for(const id of weatherInput?.spells||[])events.push({id:'magic-arena-'+id,period:0,minute:0,type:'PREMATCH',teamSide:'neutral',text:(spellById(id)?.name||id)+' sveper över arenan. Läktarnas sorl sjunker när den osynliga kraften drar genom portar och målringar inför avkast.',important:true} as any);
   if(crowdEffects.portSurcharge>0)events.push({id:'imperial-gates',period:0,minute:0,type:'PREMATCH',teamSide:'neutral',text:'Kejsarens män väntar vid arenans portar. Deras extra avgift får en del av supportrarna att vända hem innan avkast.',important:true} as any);
   // Check walkover condition (Section 12 & 53)
@@ -316,7 +326,8 @@ export function simulateMatch(
   }
   let adjustmentIndex=0;
 
-  for (let period = 1; period <= 5; period++) {
+  for (let period = 1; period <= (weatherInput?.cup?6:5); period++) {
+    if(period===6){const raw=periodScores.reduce((n,p)=>n+p.homeRawPoints-p.awayRawPoints,0);if(totalHomeMatchPoints!==totalAwayMatchPoints||raw!==0)break;events.push({id:'cup-extra',period:6,minute:75,type:'PREMATCH',teamSide:'neutral',text:'Lika i perioder och lika i poäng. Kejsarcupen avgörs i en extra period på femton minuter.',important:true} as any);}
     activePeriod=period;
     if(period===5&&moraleWinner)events.push({id:'morale-final',period,minute:60,type:'ATMOSPHERE',teamSide:moraleWinner,text:(moraleWinner==='home'?homeClub:awayClub).name+' samlas under sitt baner. Den starkare lagandan ger spelarna mod och extra ork inför den sista perioden.',important:true} as any);
     if(period===5){
@@ -403,7 +414,29 @@ export function simulateMatch(
       luckPeriod=period;luckMinute=currentMinute;
       if(homeSquad.active.length<6||awaySquad.active.length<6){forfeit=forfeit??(homeSquad.active.length<6?'away':'home');events.push({id:'walkover-during',period,minute:currentMinute,type:'MATCH_END',teamSide:'neutral',text:`Domaren avbryter matchen: ${forfeit==='home'?awayClub.name:homeClub.name} har färre än sex spelbara spelare. ${forfeit==='home'?homeClub.name:awayClub.name} vinner på WO med 5–0.`,important:true} as any);break;}
       if(phase>1&&rng.next()<.09){possession=possession==='home'?'away':'home';ballHolder=undefined;lastPass=null;ballRow=1;ballCol=rng.nextInt(0,2);if(phase%3===0)events.push({id:'restart-'+period+'-'+phase,period,minute:currentMinute,type:'RESTART',teamSide:'neutral',text:'Bollen slits ur trängseln och studsar tillbaka mot mittzonen. Motståndarna kastar sig fram och tar hand om den lösa kedjan.',important:true} as any);}
-      if(phase===8||phase===22){const side=possession,squad=side==='home'?homeSquad:awaySquad;const p=squad.active[rng.nextInt(0,squad.active.length-1)];const mood=arenaConfidence(p.player.attributes.tuffhet,homeClub.arena?.ara||0,homeClub.arena?.skrack||0,attendance,side==='home');if(rng.next()<mood.fear){fatigue.set(p.player.id,(fatigue.get(p.player.id)||0)+.015);events.push({id:'fear-'+period+'-'+phase,period,minute:currentMinute,type:'ATMOSPHERE',teamSide:side,playerId:p.player.id,playerName:p.player.name,text:p.player.name+' kastar en orolig blick mot arenans mörka portar. Stegen blir tveksamma när läktarnas dån rullar över planen.',important:true} as any)}else if(rng.next()<mood.courage+mood.support){events.push({id:'courage-'+period+'-'+phase,period,minute:currentMinute,type:'ATMOSPHERE',teamSide:side,playerId:p.player.id,playerName:p.player.name,text:p.player.name+' rätar på ryggen under arenans segerbaner. Med nytt mod vågar spelaren söka en öppning i motståndarnas uppställning.',important:true} as any)}}
+      if(!weatherInput?.neutral&&(phase===8||phase===22)){const side=possession,squad=side==='home'?homeSquad:awaySquad;const p=squad.active[rng.nextInt(0,squad.active.length-1)];const mood=arenaConfidence(p.player.attributes.tuffhet,homeClub.arena?.ara||0,homeClub.arena?.skrack||0,attendance,side==='home');if(rng.next()<mood.fear){fatigue.set(p.player.id,(fatigue.get(p.player.id)||0)+.015);events.push({id:'fear-'+period+'-'+phase,period,minute:currentMinute,type:'ATMOSPHERE',teamSide:side,playerId:p.player.id,playerName:p.player.name,text:arenaFearCommentary(p.player.name,period,phase,p.player.id),important:true} as any)}else if(rng.next()<mood.courage+mood.support){events.push({id:'courage-'+period+'-'+phase,period,minute:currentMinute,type:'ATMOSPHERE',teamSide:side,playerId:p.player.id,playerName:p.player.name,text:p.player.name+' rätar på ryggen under arenans segerbaner. Med nytt mod vågar spelaren söka en öppning i motståndarnas uppställning.',important:true} as any)}}
+      if(phase===8||phase===22){
+        for(const [side,squad,opponents] of [['home',homeSquad,awaySquad],['away',awaySquad,homeSquad]] as const){
+          if(squad.active.length<6||opponents.active.length<6)break;
+          const arenaPressure=(side==='away'&&!weatherInput?.neutral?(homeClub.arena?.skrack||0)*.4:0)+((weather as any).magicFear?.[side]||0);
+          const sources=opponents.active.map(p=>({p,power:Math.max(dragonFearStrength(p.player.artifacts,Date.now())*p.player.attributes.tuffhet,p.player.artifacts.includes('siicus-tattoos')?5:0)})).filter(x=>x.power>0);
+          if(!arenaPressure&&!sources.length)continue;
+          const target=squad.active[rng.nextInt(0,squad.active.length-1)];
+          const dragons=sources.filter(x=>Math.abs(x.p.fieldCol-target.fieldCol)<=1&&Math.abs(x.p.fieldRow-target.fieldRow)<=1).sort((a,b)=>b.power-a.power);
+          const dragon=dragons[0],pressure=Math.max(arenaPressure,dragon?.power||0);
+          if(pressure<=0||rng.next()>=flightProbability(target.player.attributes.tuffhet,pressure))continue;
+          const old=target.player,slot=target.slotKey;unavailable.add(old.id);
+          const fromDragon=(dragon?.power||0)>arenaPressure;const tattoo=fromDragon&&dragon.p.player.artifacts.includes('siicus-tattoos')&&!dragonFearStrength(dragon.p.player.artifacts,Date.now());
+          events.push({id:'flee-'+period+'-'+phase+'-'+side,period,minute:currentMinute,type:'FLEE',teamSide:side,playerId:old.id,playerName:old.name,opponentPlayerId:fromDragon?dragon.p.player.id:undefined,opponentPlayerName:fromDragon?dragon.p.player.name:undefined,slot,text:tattoo?old.name+' ser Siicus tatueringar röra sig över '+dragon.p.player.name+' och flyr undan de svarta mönstren.':fromDragon?old.name+' möter '+dragon.p.player.name+' och känner drakblodets glöd slå emot sig. Modet brister; med darrande händer släpper spelaren kedjan och flyr genom sidogrinden.':old.name+' stirrar mot arenans mörka valv. Läktarnas dån växer till ett hot som inte går att stänga ute. Till sist viker modet och spelaren lämnar planen, trots lagkamraternas rop.',important:true});
+          const queue=squad.reservesBySlot.get(slot)||[];let sub:Player|undefined;
+          while(queue.length&&!sub){const candidate=queue.shift()!;if(!unavailable.has(candidate.id)&&!squad.active.some(p=>p.player.id===candidate.id))sub=candidate;}
+          if(sub){target.player={...sub,form:Math.min(16,sub.form+activeSpells(sub.artifacts).reduce((n,s)=>n+(s.form||0),0)),attributes:effectiveAttributes(sub)};
+            events.push({id:'fear-sub-'+period+'-'+phase+'-'+side,period,minute:currentMinute,type:'SUBSTITUTION',teamSide:side,playerId:sub.id,playerName:sub.name,opponentPlayerId:old.id,opponentPlayerName:old.name,slot,shirtNumber:sub.shirtNumber,reason:'fear',text:sub.name+' tar ett djupt andetag och springer in på '+old.name+'s plats.',important:true} as any);
+          }else squad.active.splice(squad.active.indexOf(target),1);
+          if(ballHolder===old.id){ballHolder=undefined;lastPass=null;}
+        }
+        if(homeSquad.active.length<6||awaySquad.active.length<6){forfeit=homeSquad.active.length<6?'away':'home';events.push({id:'walkover-fear',period,minute:currentMinute,type:'MATCH_END',teamSide:'neutral',text:(forfeit==='home'?awayClub.name:homeClub.name)+' har färre än sex spelare kvar. Matchen avgörs på WO med 5–0.',important:true});break;}
+      }
       cellTouches[ballRow][ballCol]++;
 
       const attackSquad = possession === 'home' ? homeSquad : awaySquad;
@@ -412,7 +445,10 @@ export function simulateMatch(
       const defendStats = possession === 'home' ? awayStats : homeStats;
       const tactics = possession === 'home' ? homeClub.lineup?.tactics : awayClub.lineup?.tactics;
 
+        const protect=(target:ActivePlayerState,side:'home'|'away')=>{const name=consumeSpellProtection(target.player.artifacts,magicProtectionUsed,target.player.id);if(!name)return false;events.push({id:'magic-shield-'+target.player.id+'-'+period+'-'+phase,period,minute:currentMinute,type:'ARTIFACT',teamSide:side,playerId:target.player.id,playerName:target.player.name,text:name+' flammar upp kring '+target.player.name+'. Slaget som skulle ha skadat spelaren hejdas av skenet.',important:true});return true;};
         const wound=(target:ActivePlayerState,squad:typeof homeSquad,side:'home'|'away',severity:number,suffix:string)=>{
+          if(suffix&&protect(target,side))return;
+          severity=Math.min(7,severity+((weather as any).injuryBoost?.[side]||0));
           const old=target.player,slot=target.slotKey;unavailable.add(old.id);
           (side==='home'?homeInjuries:awayInjuries).push({playerId:old.id,playerName:old.name,severity});
           const queue=squad.reservesBySlot.get(slot)||[];let sub:Player|undefined;
@@ -430,6 +466,7 @@ export function simulateMatch(
       const fighterCandidate = fightSquad.active[rng.nextInt(0,fightSquad.active.length-1)];
       if(fighterCandidate&&opponentSquad.active.length&&rng.next()<fightInitiationProbability(fighterCandidate.player.attributes.aggressivitet,matchHeat)*30/phasesPerPeriod){
         const defender=choose(opponentSquad.active,fighterCandidate.fieldRow,fighterCandidate.fieldCol);
+        if(!(activeSpells(defender.player.artifacts).some(s=>s.id==='living-beard')&&rng.next()<.65)){
         inc(fighterCandidate,'slagsmal');inc(defender,'slagsmal');inc(fighterCandidate,'slagsmal','startade');
         fightStats.slagsmal.antal++;opponentStats.slagsmal.antal++;fightStats.slagsmal.startade++;
         effort(fighterCandidate,.025);effort(defender,.02);
@@ -440,7 +477,7 @@ export function simulateMatch(
         const loserSquad=attackingWins?opponentSquad:fightSquad,winnerSide=attackingWins?fightSide:fightSide==='home'?'away':'home',loserSide=winnerSide==='home'?'away':'home';
         inc(winner,'slagsmal','vunna');(attackingWins?fightStats:opponentStats).slagsmal.vunna++;
         const injuryChance=injuryProbability(skill(winner,'tuffhet'),skill(loser,'tuffhet'));
-        const injured=(!fixtureAdjustment||(loserSide!==fixtureAdjustment.losingSide&&(loserSquad.active.length>6||(loserSquad.reservesBySlot.get(loser.slotKey)||[]).some(p=>!unavailable.has(p.id)&&!loserSquad.active.some(a=>a.player.id===p.id)))))&&!activeSpells(loser.player.artifacts).some(s=>s.immune)&&rng.next()<injuryChance&&!luck(loser,'skada');
+        const injured=(!fixtureAdjustment||(loserSide!==fixtureAdjustment.losingSide&&(loserSquad.active.length>6||(loserSquad.reservesBySlot.get(loser.slotKey)||[]).some(p=>!unavailable.has(p.id)&&!loserSquad.active.some(a=>a.player.id===p.id)))))&&rng.next()<injuryChance&&!luck(loser,'skada')&&!protect(loser,loserSide);
         events.push({id:'fight-'+period+'-'+phase,period,minute:currentMinute,type:'FIGHT_RESULT',initiatorPlayerId:fighterCandidate.player.id,teamSide:winnerSide,playerName:winner.player.name,playerId:winner.player.id,opponentPlayerName:loser.player.name,opponentPlayerId:loser.player.id,text:injured?`${winner.player.name} vann närkampen. ${loser.player.name} blev liggande och behövde hjälp av bårbärarna.`:`${winner.player.name} fick övertaget mot ${loser.player.name}, men båda kunde fortsätta.`,important:injured} as any);
         const bearer=loser.player,retaliation=cantaniringRetaliation(bearer.artifacts,attackingWins,injured);
         if(injured)wound(loser,loserSquad,loserSide,injurySeverity(skill(winner,'tuffhet'),skill(loser,'tuffhet'),rng.next()),'');
@@ -448,7 +485,7 @@ export function simulateMatch(
           events.push({id:'cantaniring-'+period+'-'+phase,period,minute:currentMinute,type:'ARTIFACT',teamSide:loserSide,playerId:bearer.id,playerName:bearer.name,opponentPlayerId:winner.player.id,opponentPlayerName:winner.player.name,text:cantaniringCommentary(bearer.name,winner.player.name,period*31+phase+bearer.id),important:true});
           wound(winner,attackingWins?fightSquad:opponentSquad,winnerSide,retaliation,'-cantaniring');
         }
-      }
+      }}
       if(fixtureAdjustment){
         const side=fixtureAdjustment.losingSide,squad=side==='home'?homeSquad:awaySquad,opponents=side==='home'?awaySquad:homeSquad,winnerSide=side==='home'?'away':'home';
         const due=adjustmentPlan[adjustmentIndex];
@@ -548,7 +585,7 @@ export function simulateMatch(
           const defender = directDefender || choose(defendSquad.active,1,sideBasketCol);
           const basketReach=distance(defender,1,sideBasketCol);
 
-          const shotSkill = skill(shooter,'skott') * .7 - weather.wind*.08 + skill(shooter,'snabbhet') * 0.3 + rng.next() * 5;
+          const shotSkill = ((weather as any).lowBaskets&&shooter.player.race==='dwarf'?2:0)+skill(shooter,'skott') * .7 - weather.wind*.08 + skill(shooter,'snabbhet') * 0.3 + rng.next() * 5;
           const saveSkill = ((basketDefenders.length?cellStrength(basketDefenders.map(basketRating)):basketRating(defender)) + rng.next() * 5)/(1+basketReach*.45);
 
           inc(shooter,'korgskott');inc(defender,'korgraddningar');effort(shooter,.012);
@@ -612,7 +649,7 @@ export function simulateMatch(
 
           const shooterFormationRow=shooter.slotKey==='goal'?3:Number(shooter.slotKey[0]);
           const visionWeight=shooterFormationRow===0?.15:shooter.slotKey.endsWith('-1')?.25:.04;
-          const shotRating = skill(shooter,'skott') * (inAttackingThird?.8:.5) * (weather.condition==='Dimma'?.75:1) - weather.wind*.06 + skill(shooter,'speluppfattning') * visionWeight;
+          const shotRating = skill(shooter,'skott') * (inAttackingThird?.8:.5) * (weather.condition==='Dimma'||(weather as any).magicalDarkness?.75:1) - weather.wind*.06 + skill(shooter,'speluppfattning') * visionWeight;
           const saveRating = cellStrength(keepers.map(keeperRating));
 
           inc(shooter,'skott');if(keeperPresent){inc(goalkeeper,'raddningar');defendStats.raddningar.antal++;}effort(shooter,.012);
@@ -759,7 +796,7 @@ export function simulateMatch(
         const interceptor = primaryMarker(defendSquad.active,receiver.fieldRow,receiver.fieldCol);
 
         inc(passer,'passningar');inc(interceptor,'brytningar');defendStats.brytningar.antal++;effort(passer,.009);
-        const passA=skill(passer,'passning')*climate.passFactor*tacticalFactor(passer)+skill(passer,'speluppfattning')*(passer.slotKey.endsWith('-1')?.4:.08)+support(attackSquad.active,passer,'passning');
+        const passA=skill(passer,'passning')*climate.passFactor*((weather as any).heavyBall?heavyBallFactor(skill(passer,'tuffhet')):1)*tacticalFactor(passer)+skill(passer,'speluppfattning')*(passer.slotKey.endsWith('-1')?.4:.08)+support(attackSquad.active,passer,'passning');
         const passB=pressure(defendSquad.active,ballRow,ballCol)*.62*(diagonal?1.2:1)+Math.max(0,passDistance-1)*1.8,catchA=skill(receiver,'teknik')+skill(receiver,'speluppfattning')*(receiver.slotKey.endsWith('-1')?.5:.1)+(receiver.slotKey.startsWith('0-')&&!receiver.slotKey.endsWith('-1')?skill(receiver,'snabbhet')*.4:0)+3,catchB=pressure(defendSquad.active,receiver.fieldRow,receiver.fieldCol)*.38;
         const prob=(a:number,b:number)=>contestProbability(a,b);
         const deliveredProbability=prob(passA,passB),receiveProbability=prob(catchA,catchB),receivedProbability=deliveredProbability*receiveProbability;
@@ -882,8 +919,8 @@ export function simulateMatch(
   const ticketP = homeClub.lineup?.intrade ?? 8;
 
 
-  return {
-    engineVersion:36,id: `match-${seed}`,
+  const report:MatchReport = {
+    engineVersion:38,id: `match-${seed}`,
     date: new Date().toISOString().replace('T', ' ').substring(0, 19),
     division: homeClub.division || 'Kejsarserien',
     arenaName: homeClub.arena?.name || 'Mintrion',
@@ -912,6 +949,14 @@ export function simulateMatch(
       away: initialLineups.away,
     },
   };
+  if(weatherInput?.cup){
+    report.cup=true;report.neutral=!!weatherInput.neutral;
+    report.durationMinutes=forfeit?report.events.find(e=>e.type==='MATCH_END')?.minute||0:report.periodScores.length*15;
+    report.cupResult=cupDecision(report,()=>rng.next());
+    report.events.push({id:'cup-decision',period:Math.max(1,report.periodScores.length),minute:report.durationMinutes,type:'MATCH_END',teamSide:'neutral',text:report[report.cupResult.side==='home'?'homeClub':'awayClub'].name+' går vidare i Kejsarcupen efter '+report.cupResult.method+'.',important:true,reported:true} as any);
+  }
+  return report;
+
 }
 
 // Ordinary aggression keeps the existing rate. Above eight, escalating
@@ -919,6 +964,7 @@ export function simulateMatch(
 export function fightInitiationProbability(aggression:number,heat=1){
   const a=Math.max(0,aggression),excess=Math.max(0,a-8);
   return .8*Math.min(.85,heat*(.025+a*.012+excess*excess*.003));
+
 }
 export function injuryProbability(attack:number,defense:number){const ratio=(Math.max(0,attack)+.5)/(Math.max(0,defense)+.5);return .8*Math.min(.94,.7*Math.pow(ratio,4.7));}
 export function injurySeverity(attack:number,defense:number,roll:number){const ratio=(Math.max(0,attack)+.5)/(Math.max(0,defense)+.5),force=Math.min(1.75,Math.max(.55,Math.pow(ratio,.35))),impact=-Math.log(Math.max(1e-9,1-Math.min(.999999,Math.max(0,roll))))*force;return impact>=6.5?7:impact>=4.8?6:impact>=3.5?5:impact>=2.5?4:impact>=1.6?3:impact>=.8?2:1;}

@@ -1,3 +1,4 @@
+import {activeSpells} from '../constants/spells';
 import {useTeamArtifact} from './manaArtifacts';
 import {conflictingBoots} from '../constants/market';
 import {PLACES} from '../constants/geography';
@@ -53,6 +54,7 @@ route('get','/api/artifact-market/:clubId',async req=>{const all=await db.select
  const changes:any={};if(item.artifactId==='herbal-brew'){if(p.currentInjury<=0)throw Error('Spelaren är redan skadefri.');changes.currentInjury=0}
  if(item.artifactId==='black-brew'){if(p.form>=16)throw Error('Spelaren har redan högsta form.');changes.form=Math.min(16,p.form+3)}
  if(item.artifactId==='dragon-blood'){
+  if(activeSpells(p.artifacts).some(s=>s.id==='aura'))throw Error('Drakblod kan inte kombineras med Aura.');
   if(p.artifacts.some((a:string)=>a.startsWith('effect:dragon-blood:')&&Number(a.split(':')[2])>Date.now()))throw Error('Drakblod verkar redan på spelaren.');
   const toughness=Math.max(0,Number(p.attributes?.tuffhet||0));
   const permanentDamage=Math.round(Math.max(.25,.65-Math.min(16,toughness)*.025)*20)/20;

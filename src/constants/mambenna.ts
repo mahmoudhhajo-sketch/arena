@@ -1,3 +1,4 @@
+import {atlasEntry} from './mambennaAtlas';
 import { Race } from '../types';
 
 export interface Settlement {
@@ -10,7 +11,7 @@ export interface Settlement {
 }
 
 // Canonical static geography & settlements of Mambenna
-export const MAMBENNA_SETTLEMENTS: Settlement[] = [
+const LEGACY_SETTLEMENTS: Settlement[] = [
   { id: 'berunia', name: 'Berunia', race: 'human', potential: 16, description: 'Kejsardömets kosmopolitiska säte vid kusten.' },
   { id: 'tvillingstaderna', name: 'Tvillingstäderna', race: 'human', potential: 14, description: 'Två speglade fästen förbundna med massiva broar.' },
   { id: 'bortomgarda', name: 'Bortomgårda', race: 'human', potential: 12, description: 'Ett avlägset jordbruksfäste med segt folk.' },
@@ -31,6 +32,8 @@ export const MAMBENNA_SETTLEMENTS: Settlement[] = [
   { id: 'stryxlya', name: 'Stryxlya', race: 'orc', potential: 15, description: 'Mörka skogar befolkade av härdade fribrytare.' },
   { id: 'miltrand', name: 'Miltrand', race: 'orc', potential: 17, description: 'Södra kustens orchkoloni med vilt rykte.' },
 ];
+
+export const MAMBENNA_SETTLEMENTS: Settlement[]=LEGACY_SETTLEMENTS.map(p=>({...p,race:atlasEntry(p.name)?.[1]||p.race,...(p.name==='Clamklyte'?{capital:true,potential:19,description:'Orchernas huvudstad vid de östra bergen.'}:p.name==='Shraknek'?{capital:false,description:'Orchernas gamla klanfäste i bergsdalen.'}:p.name==='Skeppsvye'?{capital:false,description:'Orchernas stora hamnstad vid södra havet.'}:p.name==='Tvillingstäderna'?{capital:true,potential:19}:{} )}));
 
 export function getRandomSettlementForRace(race: Race): Settlement {
   const valid = MAMBENNA_SETTLEMENTS.filter((s) => s.race === race);

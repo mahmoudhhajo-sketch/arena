@@ -1,8 +1,9 @@
-import {activeSpells} from './spells';
+import {activeSpells,hasDragonBlood} from './spells';
 
 import {PlayerAttributes} from '../types';
 
 export const ARTIFACTS=[
+ {id:'siicus-tattoos',name:'Siicus tatueringar',price:45000,attribute:'tuffhet',bonus:0,rarity:'Sällsynt',supply:0,description:'Förtrollade tatueringar som kan få otuffa motståndare att tappa modet. Framställs genom magi'},
  {id:'quickroot',name:'Kvickrot',price:30000,attribute:'kondition',bonus:0,rarity:'Sällsynt',supply:2,description:'Läker lite aktuell skada hos lagets egna levande spelare, höjer deras form och stärker lagets moral. Förbrukas'},
  {id:'mana-stone',name:'Manasten',price:45000,attribute:'speluppfattning',bonus:0,rarity:'Sällsynt',supply:2,description:'Ger laget en extra mana varje dag i 20 veckor från första förvärvet. Flera stenar verkar tillsammans. Försäljning startar inte om tiden; till salu vilar kraften'},
  {id:'mana-cluster',name:'Manakluster',price:0,attribute:'speluppfattning',bonus:0,rarity:'Unik',supply:0,description:'Kejsarens gåva till vinnaren av Kejsarserien. Fördubblar lagets befintliga mana, med högst 300 mana i tillskott. Förbrukas. Kan säljas mellan lag men läggs aldrig ut av Kejsaren'},
@@ -22,7 +23,7 @@ export const ARTIFACTS=[
 
  {id:'dragon-blood',name:'Drakblod',price:60000,attribute:'tuffhet',bonus:0,rarity:'Legendarisk',supply:2,description:'Stärker alla egenskaper med en kraft som avtar under åtta dagar, men skadar kroppen permanent. Kan inte staplas. Förbrukas'},
 
- {id:'moon-staff',name:'Mångrenens stav',price:48000,attribute:'speluppfattning',bonus:0,rarity:'Sällsynt',supply:1,description:'Verkar i 20 veckor från den första förvärvningen. Öppnar andra rasers besvärjelser för laget när staven finns i klubbens förråd. Magin kräver fortfarande rätt nivå och mana'},
+ {id:'moon-staff',name:'Sae Isums stav',price:48000,attribute:'speluppfattning',bonus:0,rarity:'Sällsynt',supply:1,description:'Verkar i 20 veckor från den första förvärvningen. Öppnar andra rasers besvärjelser för laget när staven finns i klubbens förråd. Magin kräver fortfarande rätt nivå och mana'},
 
  {id:'luck-amulet',name:'Turamuletten',price:34000,attribute:'teknik',bonus:0,rarity:'Sällsynt',supply:5,description:'Kan låta lyckan vända en svår situation till bärarens fördel eller avvärja en skada. Lyckan kan ingripa högst två gånger per bärare och match'},
 
@@ -49,7 +50,13 @@ export const ARTIFACT_MARKET_WEIGHTS:Record<string,number>={
 };
 export const MARKET_ARTIFACTS=ARTIFACTS.filter(a=>ARTIFACT_MARKET_WEIGHTS[a.id]>0);
 
-export function effectiveAttributes(p:{attributes:PlayerAttributes;artifacts?:string[]}):PlayerAttributes{const attrs={...p.attributes};for(const a of ARTIFACTS)if(p.artifacts?.includes(a.id))attrs[a.attribute]+=a.bonus;for(const effect of p.artifacts||[]){const [tag,id,end]=effect.split(":");if(tag!=="effect"||Number(end)<=Date.now())continue;if(id==="dragon-blood"){const strength=Math.min(1,Math.max(0,(Number(end)-Date.now())/(8*86400000))),multiplier=1+.7*strength;for(const k of Object.keys(attrs) as Array<keyof PlayerAttributes>)attrs[k]*=multiplier;}}for(const spell of activeSpells(p.artifacts))for(const [key,bonus] of Object.entries(spell.bonus))attrs[key as keyof PlayerAttributes]+=Number(bonus);return attrs;}
+export function effectiveAttributes(p:{attributes:PlayerAttributes;artifacts?:string[]}):PlayerAttributes{const attrs={...p.attributes};for(const a of ARTIFACTS)if(p.artifacts?.includes(a.id))attrs[a.attribute]+=a.bonus;for(const effect of p.artifacts||[]){const [tag,id,end]=effect.split(":");if(tag!=="effect"||Number(end)<=Date.now())continue;if(id==="dragon-blood"){const strength=Math.min(1,Math.max(0,(Number(end)-Date.now())/(8*86400000))),multiplier=1+.7*strength;for(const k of Object.keys(attrs) as Array<keyof PlayerAttributes>)attrs[k]*=multiplier;}}for(const spell of activeSpells(p.artifacts)){
+ if(spell.id==='aura'&&hasDragonBlood(p.artifacts||[]))continue;
+ for(const [key,bonus] of Object.entries(spell.bonus))attrs[key as keyof PlayerAttributes]=Math.max(0,attrs[key as keyof PlayerAttributes]+Number(bonus));
+ }
+ for(const tag of p.artifacts||[])if(tag.startsWith('magic:forge-glow:')&&Number(tag.split(':')[2])>0){const gear=ARTIFACTS.find(a=>a.id===tag.split(':')[4]);if(gear&&!p.artifacts?.includes(gear.id))attrs[gear.attribute]+=gear.bonus;}
+ if(activeSpells(p.artifacts).some(s=>s.id==='oggmorph')){for(const k of Object.keys(attrs) as Array<keyof PlayerAttributes>)attrs[k]=Math.max(0,attrs[k]-3);Object.assign(attrs,{aggressivitet:16,tuffhet:0,snabbhet:16});}
+ return attrs;}
 
 /** Permanent equipment bonuses, without temporary magic or Drakblod. */
 export function equippedAttributes(p:{attributes:PlayerAttributes;artifacts?:string[]}):PlayerAttributes{return effectiveAttributes({...p,artifacts:(p.artifacts||[]).filter(id=>!id.includes(':'))});}
