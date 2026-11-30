@@ -20,5 +20,5 @@ export function promotedDivisions(teams:any[],random:()=>number=Math.random){
  return {ranked,destinations};
 }
 export function imperialSeasonComplete(games:any){
- return !!games&&!games.test&&['Snabbhet','Passning','Skytte','Målvakt','Markering','Tvekamp'].every(name=>games.competitions?.some((c:any)=>c.name===name));
+ return !!games&&!games.test&&[['Snabbhet','Hinderbana'],['Passning','Passet'],['Skytte','Skyttet'],['Målvakt','Vakten'],['Markering','Brytet'],['Tvekamp']].every(names=>games.competitions?.some((c:any)=>names.includes(c.name)));
 }
