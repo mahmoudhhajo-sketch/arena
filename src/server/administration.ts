@@ -74,11 +74,16 @@ export function registerAdministration(app:Express){
     if(action==='forum-restore'){const saved=await record('moderation-backup-'+p.id,tx);if(!p.removed||!saved)throw Error('Ingen borttagen version finns.');after={...saved.post,id:p.id,removed:false};}
     if(action==='forum-lock'||action==='forum-unlock'){if(p.threadId)throw Error('Välj trådens första inlägg.');if(p.removed)throw Error('Återställ tråden först.');after.locked=action==='forum-lock';}
     await put('forum',p.id,after,tx);
-   }else if(action==='lexicon-save'||action==='lexicon-reset'){
-    const entry=lexiconEntry(String(target));if(!entry)throw Error('Uppslagsordet saknas.');before=await record('lexicon-'+entry.title,tx);
-    const body=action==='lexicon-save'?boundedText(req.body.body,1,30000):'';parseLexiconText(body);
-    after={title:entry.title,body,notice:boundedText(req.body.notice||'',0,2000),active:action==='lexicon-save',updatedAt:new Date().toISOString(),updatedBy:req.arenaUser.name};
-    await put('lexicon-content','lexicon-'+entry.title,after,tx);await put('content-version','content-version-'+requestId,{target:entry.title,section:'lexicon',before,after,date:after.updatedAt,actor:req.arenaUser.name},tx);
+   }else if(action==='lexicon-save'||action==='lexicon-reset'||action==='lexicon-create'){
+    const requested=boundedText(target,1,120).normalize('NFC');if(/[\r\n\u0000-\u001f]/.test(requested))throw Error('Ogiltig rubrik.');
+    const saved=(await records('lexicon-content',tx)).find(e=>e.title.toLocaleLowerCase('sv')===requested.toLocaleLowerCase('sv'));
+    const original=lexiconEntry(requested),entry=original||saved;
+    if(action==='lexicon-create'&&entry)throw Error('Ett kapitel med den rubriken finns redan.');
+    if(action!=='lexicon-create'&&!entry)throw Error('Uppslagsordet saknas.');
+    const title=entry?.title||requested;before=saved||null;
+    const body=action!=='lexicon-reset'?boundedText(req.body.body,1,30000):'';parseLexiconText(body);
+    after={title,custom:!original,body,notice:boundedText(req.body.notice||'',0,2000),active:action!=='lexicon-reset',updatedAt:new Date().toISOString(),updatedBy:req.arenaUser.name};
+    await put('lexicon-content','lexicon-'+title,after,tx);await put('content-version','content-version-'+requestId,{target:title,section:'lexicon',before,after,date:after.updatedAt,actor:req.arenaUser.name},tx);
    }else if(action==='site-text-save'||action==='site-text-reset'){
     if(!Object.hasOwn(SITE_COPY,String(target)))throw Error('Textavsnittet saknas.');
     before=await record('site-text-'+target,tx)||null;
