@@ -28,7 +28,7 @@ function marketQualityBand(wage:number):MarketQualityBand{return wage<1500?'budg
 function marketBandTargets(total:number){const middle=Math.round(total*.55),strong=Math.round(total*.2);return {budget:total-middle-strong,middle,strong}}
 function nextMarketBand(race:string,total:number,auctions:any[],playerById:Map<number,any>,rotation:number):MarketQualityBand{
  const desired=marketBandTargets(total),counts:{budget:number;middle:number;strong:number}={budget:0,middle:0,strong:0};
- for(const auction of auctions){const player=playerById.get(Number(auction.playerId));if(player?.race===race)counts[marketQualityBand(player.wage)]++;}
+ for(const auction of auctions){const player=playerById.get(Number(auction.playerId));if(player?.race===race)counts[marketQualityBand(calculateLegacyWage(player.attributes))]++;}
  const order=(['budget','middle','strong'] as MarketQualityBand[]).slice(rotation%3).concat((['budget','middle','strong'] as MarketQualityBand[]).slice(0,rotation%3));
  return order.sort((a,b)=>(desired[b]-counts[b])-(desired[a]-counts[a]))[0];
 }
@@ -106,7 +106,7 @@ export function tuneSpecializedMarketWage(attributes:any,target:number,role:stri
    candidate[key]=Math.round(Math.min(limits[key]??6.5,Number(value)*growth)*1000)/1000;
   }
   best=candidate;
-  if(calculateWage(candidate,season)<Math.min(target,IMPERIAL_MARKET_MAX_WAGE))low=factor;else high=factor;
+  if(calculateLegacyWage(candidate)<Math.min(target,IMPERIAL_MARKET_MAX_WAGE))low=factor;else high=factor;
  }
  return best;
 }

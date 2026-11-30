@@ -6,7 +6,7 @@ export const DIVISION_RENAMES:Record<string,string>={
   "Division 3 Askbranten": "Division 3 Grimmon",
   "Division 3 Gråhammar": "Division 3 Vattne",
   "Division 3 Lövvik": "Division 3 Driam",
-  "Division 3 Tjärnäs": "Division 3 Strandjorne",
+  "Division 3 Tjärnäs": "Division 3 Strandjorme",
   "Division 3 Korpudden": "Division 3 Vasklake",
   "Division 3 Eldskreva": "Division 3 Ytterride",
   "Division 3 Daggdalen": "Division 3 Kaldio",

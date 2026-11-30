@@ -10,6 +10,8 @@ export const BEGINNER_CHAPTERS = [
 ## Vad gör du som manager?
 Du väljer vilka spelare som ska spela, var de ska stå och hur laget ska försöka anfalla. Mellan matcherna utvecklar du truppen genom träning och värvningar, sköter ekonomin och tar hand om skadade spelare. Matchen spelas av spelarna själva utifrån dina förberedelser; du styr inte deras rörelser med knappar under spelet.
 
+Under Världen väljer du mellan Karta och Lexikon. Kartan visar orterna och deras resvägar; lexikonet är en bokstavsordnad uppslagsbok om Mambennas folk, platser och traditioner. Du kan slå upp ett begrepp när du stöter på det.
+
 Du behöver inte kunna allt från början. Börja med att förstå poängen och planen i nästa kapitel. Sedan blir det mycket lättare att välja spelare och taktik.
 
 ## Din första stund i klubben
@@ -465,7 +467,7 @@ Tidigare omgångar visar resultat och vinnare. Topplistorna låter dig följa hu
 ## Vägen till finalen
 Alla lag i division 3 och 18 lag i division 2 spelar kvalomgången. Övriga lag går direkt till omgång 2. Division 2:s användarlag prioriteras för direktplatserna, därefter avgör merit och vid lika merit lottning. Seedningen bestäms vid säsongsstart och ändras inte under cupen.
 
-Efter kvalet återstår 256 lag. Nya motståndare lottas efter varje färdigspelad omgång. Finalen spelas den nionde söndagen. På Kejsarcupen i menyn ser du lottning, resultat, ditt lags nästa match och tidigare cupmästare.
+Efter kvalet återstår 256 lag. Nya motståndare lottas efter varje färdigspelad omgång. Finalen spelas den nionde söndagen. På Kejsarcupen i menyn ser du lottning, slutspelsträd, statistik, ditt lags nästa match och tidigare cupmästare. Under Världen → Lexikon kan du också läsa om cupens tillkomst. Ditt lag kan inte boka en vänskapsmatch samma dag som det har en cupmatch.
 
 ## Hemmaplan och publik
 Till och med kvartsfinal får laget från den lägre divisionen hemmaplan. På samma divisionsnivå går hemmaplan till laget med lägre merit; lika merit avgörs genom lottning. Hemmalaget spelar på sin egen arena, eller den allmänna arenan om det saknar en egen. Hemmalaget väljer inträde och behåller publikintäkterna. Besöksintresset utgår från laget från den högre divisionen, men arenans kapacitet begränsar publiken.

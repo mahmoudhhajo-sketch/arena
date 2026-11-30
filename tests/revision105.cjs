@@ -1,0 +1,13 @@
+const fs=require('fs'),ts=require('typescript'),assert=require('node:assert/strict');
+process.env.LOCAL_DB_DIR=':memory:';process.env.DATABASE_URL='';process.env.SQL_HOST='';process.env.RAILWAY_ENVIRONMENT='';
+require.extensions['.ts']=(m,p)=>m._compile(ts.transpileModule(fs.readFileSync(p,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,esModuleInterop:true}}).outputText,p);
+
+const {db,initializeDatabase,closeDatabase}=require('../src/db/index.ts'),{clubs,players}=require('../src/db/schema.ts');
+const {initializeRevision105}=require('../src/server/revision105.ts');
+const {calculateSeasonWage}=require('../src/engine/playerGenerator.ts');
+const {put,record}=require('../src/server/records.ts');
+const attrs={snabbhet:5,kondition:5,markering:5,passning:5,teknik:5,speluppfattning:5,skott:5,malvakt:10,tuffhet:5,aggressivitet:5};
+(async()=>{await initializeDatabase();for(const [i,name,race] of [[1,'Smålands husarer','dwarf'],[2,'LKAB','dwarf'],[3,'Other','elf']]){await db.insert(clubs).values({id:'c'+i,userId:'u'+i,name,shortName:name,race,hometown:'Clamklyte',division:'Kejsarserien',ownerName:'Test',lineup:{slots:{}},trainingPoints:{}});await db.insert(players).values({id:i,clubId:'c'+i,name:'P'+i,race,shirtNumber:i,hometown:'Clamklyte',nominalPosition:'Målvakt',wage:calculateSeasonWage(attrs,3),attributes:attrs,artifacts:[]});}
+await put('scout','scout-c1',{locationId:'lillkfiut',destination:'lillfiut'});
+await db.update(clubs).set({coach:{id:'coach-elf',name:'Protected',race:'elf',trainingBonus:2,tacticsBonus:2,wage:1200}}).where(require('drizzle-orm').eq(clubs.id,'c1'));await initializeRevision105();assert.equal(await record('coach-profile-coach-elf'),null);assert.equal((await db.select().from(clubs)).find(c=>c.id==='c1').coach.name,'Protected');const cs=await db.select().from(clubs),ps=await db.select().from(players);assert.equal(cs.find(c=>c.id==='c1').hometown,'Vattne');assert.equal(cs.find(c=>c.id==='c2').hometown,'Vattne');assert.equal(cs.find(c=>c.id==='c3').hometown,'Clamklyte');for(const p of ps){assert.equal(p.hometown,p.race==='dwarf'?'Vattne':'Clamklyte');assert.equal(p.wage,calculateSeasonWage(attrs));assert.deepEqual(p.attributes,attrs);}assert.equal((await record('scout-c1')).locationId,'lillklint');
+assert.equal(calculateSeasonWage(attrs,3)-calculateSeasonWage(attrs),4200);const before=JSON.stringify(ps);await initializeRevision105();assert.equal(JSON.stringify(await db.select().from(players)),before);console.log('Revision105: club/player moves, preserved attributes, 40% goalkeeper contribution reduction, scout references and repeat safety passed');})().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>closeDatabase());

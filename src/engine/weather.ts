@@ -1,12 +1,15 @@
 import {PLACES} from '../constants/geography';
 export function weatherFor(placeName:string,now=new Date()){
- const day=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Stockholm'}).format(now);const hash=(s:string)=>[...s].reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0,7);const seed=hash(day),p=PLACES.find(p=>p.name===placeName)||PLACES[0],region=hash(day+Math.floor(p.x/20)+':'+Math.floor(p.y/20));
- const coast=p.x<25||p.x>82||p.y>76,desert=p.race==='orc'&&p.x>65,mountain=p.y<28;
- const month=Number(day.slice(5,7)),season=8+10*Math.cos((month-7)*Math.PI/6),front=seed%11-5;
- const temp=Math.round(season+front+(desert?9:mountain?-5:0)+(region%5-2));
- const wet=seed%100<40||(coast&&region%100<65),wind=Math.max(0,2+seed%6+(coast?3:0)+(region%5-2));
- const precipitation=wet?(region%5===0?3:region%3===0?1:2):0,cloudiness=wet?90:seed%3===0?75:15;
- return {precipitation,cloudiness,date:day,place:p.name,temp,wind,condition:wet?(temp<1?'Snö':precipitation===3?'Kraftigt regn':'Regn'):region%7===0?'Dimma':seed%3===0?'Molnigt':'Klart',region:desert?'Ökenrand':coast?'Kust':mountain?'Högland':'Inland'};
+ const day=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Stockholm'}).format(now),dayNumber=Math.floor(Date.parse(day+'T12:00:00Z')/86400000);
+ const hash=(n:number)=>{let x=Math.imul(n^0x45d9f3b,0x45d9f3b);x=Math.imul(x^(x>>>16),0x45d9f3b);return (x^(x>>>16))>>>0;};
+ const p=PLACES.find(p=>p.name===placeName)||PLACES[0],coast=p.x<20||p.x>84||p.y>80,desert=p.x>58&&p.x<77&&p.y<22,mountain=p.y<22&&!desert;
+ const segment=Math.floor(dayNumber/5),blend=(dayNumber%5)/5,cloudBase=(hash(segment)%81+10)*(1-blend)+(hash(segment+1)%81+10)*blend;
+ const cloudiness=Math.round(Math.max(0,Math.min(100,cloudBase+(coast?5:desert?-7:0))));
+ const month=Number(day.slice(5,7)),season=8+10*Math.cos((month-7)*Math.PI/6),front=(hash(dayNumber)%7)-3;
+ const temp=Math.round(season+front+(desert?3:mountain?-2:0)+(hash(Math.floor(p.x/20)+Math.floor(p.y/20)*7)%3-1));
+ const wet=(hash(dayNumber+991)%100)<Math.max(0,cloudiness-25),wind=Math.max(0,2+hash(dayNumber+31)%7+(coast?1:0));
+ const precipitation=wet?(cloudiness>88?3:cloudiness>65?2:1):0;
+ return {precipitation,cloudiness,date:day,place:p.name,temp,wind,condition:wet?(temp<1?'Snö':precipitation===3?'Kraftigt regn':'Regn'):cloudiness>80?'Mulet':cloudiness>35?'Molnigt':'Klart',region:desert?'Ökenrand':coast?'Kust':mountain?'Högland':'Inland'};
 }
 
 export type MatchWeather={temp:number;wind:number;condition:string;cloudiness?:number;precipitation?:number};

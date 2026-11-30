@@ -1,5 +1,5 @@
 import {assignManagerClubIds} from './clubIds';
-import {put} from './records';
+import {put,record} from './records';
 import {DIVISION_NAMES} from '../constants/leagues';
 import { db } from '../db';
 import { worldState, clubs, players, matches, shoutboxMessages, tipsetCoupons } from '../db/schema';
@@ -308,7 +308,10 @@ export async function createHumanClub(params: {
 
   // 4. Generate 20 new players for human club
   const [currentWorld] = await tx.select().from(worldState);
-  const squad = generateNewClubSquad(race, clubId, settlement.name, currentWorld?.season || 1);
+  const reference=(await tx.select().from(clubs)).find(c=>c.name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()==='smalands husarer');
+  const savedReference=await record('registration-quality-105',tx);
+  const referenceWages=savedReference?.wages|| (reference?(await tx.select().from(players).where(eq(players.clubId,reference.id))).filter(p=>!p.isMercenary&&!p.isDeceased).map(p=>p.wage):[]);
+  const squad = generateNewClubSquad(race, clubId, settlement.name, currentWorld?.season || 1, referenceWages);
 
   const createdPlayers = [];
   for (let i = 0; i < squad.length; i++) {

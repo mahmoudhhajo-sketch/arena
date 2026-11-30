@@ -11,7 +11,7 @@ const profiles: { index: number; position: NominalPosition; strengths: (keyof Pl
 ];
 
 // Registration only: existing squads, market players and world seeding retain their own balance.
-export function generateNewClubSquad(race: Race, clubId: string, hometown: string, wageSeason = 1) {
+export function generateNewClubSquad(race: Race, clubId: string, hometown: string, wageSeason = 1, referenceWages: number[] = []) {
   const squad = generateStarterSquad(race, clubId, hometown, wageSeason);
   for (const player of squad) {
     for (const key of Object.keys(player.attributes) as (keyof PlayerAttributes)[]) {
@@ -42,5 +42,12 @@ export function generateNewClubSquad(race: Race, clubId: string, hometown: strin
   standout.attributes = scaled((low + high) / 2);
   standout.wage = calculateWage(standout.attributes, wageSeason);
   standout.nominalPosition = profile.position;
+  if(wageSeason>=2&&referenceWages.length){
+    const targets=[...referenceWages].sort((a,b)=>a-b),ordered=[...squad].sort((a,b)=>a.wage-b.wage);
+    ordered.forEach((player,i)=>{const target=targets[Math.round(i*(targets.length-1)/(ordered.length-1))]*(.97+Math.random()*.06);if(player.wage>=target)return;
+      const base={...player.attributes};let low=1,high=3;const scaled=(factor:number)=>Object.fromEntries(Object.entries(base).map(([k,v])=>[k,k==='aggressivitet'?v:Math.round(v*factor*1000)/1000])) as unknown as PlayerAttributes;
+      for(let j=0;j<32;j++){const mid=(low+high)/2;if(calculateWage(scaled(mid),wageSeason)<target)low=mid;else high=mid;}player.attributes=scaled((low+high)/2);player.wage=calculateWage(player.attributes,wageSeason);
+    });
+  }
   return squad;
 }
