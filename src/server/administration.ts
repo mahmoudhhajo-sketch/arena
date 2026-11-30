@@ -1,3 +1,5 @@
+import {lexiconEntry} from '../constants/lexicon';
+import {parseLexiconText} from '../constants/lexiconEditing';
 import {latestActivity,rememberActivity} from './userActivity';
 import {SITE_COPY} from '../constants/siteCopy';
 import {Express} from 'express';
@@ -15,6 +17,7 @@ function boundedText(value:any,min:number,max:number){const v=String(value??'').
 async function lockedRecord(id:string,kind:string,tx:any){const [r]=await tx.select().from(gameRecords).where(eq(gameRecords.id,id)).for('update');if(!r||r.kind!==kind)throw Error('Posten saknas.');return {id:r.id,...r.payload};}
 export function registerAdministration(app:Express){
  app.get('/api/manual-content',async(_req,res)=>{try{res.json(await records('content-page'))}catch{res.status(500).json({error:'Texterna kunde inte hämtas.'})}});
+ app.get('/api/lexicon-content',async(_req,res)=>{try{res.json(await records('lexicon-content'))}catch{res.status(500).json({error:'Lexikonet kunde inte hämtas.'})}});
  app.get('/api/site-texts',async(_req,res)=>{try{res.json(Object.fromEntries((await records('site-text')).filter(x=>x.active&&Object.hasOwn(SITE_COPY,x.key)).map(x=>[x.key,x.body])))}catch{res.status(500).json({error:'Texterna kunde inte hämtas.'})}});
  app.use('/api/administration',(req:any,res,next)=>{if(!req.arenaUser?.admin)return res.status(403).json({error:'Administratörsbehörighet krävs.'});next();});
  app.get('/api/administration',async(_req,res)=>{try{
@@ -71,6 +74,11 @@ export function registerAdministration(app:Express){
     if(action==='forum-restore'){const saved=await record('moderation-backup-'+p.id,tx);if(!p.removed||!saved)throw Error('Ingen borttagen version finns.');after={...saved.post,id:p.id,removed:false};}
     if(action==='forum-lock'||action==='forum-unlock'){if(p.threadId)throw Error('Välj trådens första inlägg.');if(p.removed)throw Error('Återställ tråden först.');after.locked=action==='forum-lock';}
     await put('forum',p.id,after,tx);
+   }else if(action==='lexicon-save'||action==='lexicon-reset'){
+    const entry=lexiconEntry(String(target));if(!entry)throw Error('Uppslagsordet saknas.');before=await record('lexicon-'+entry.title,tx);
+    const body=action==='lexicon-save'?boundedText(req.body.body,1,30000):'';parseLexiconText(body);
+    after={title:entry.title,body,notice:boundedText(req.body.notice||'',0,2000),active:action==='lexicon-save',updatedAt:new Date().toISOString(),updatedBy:req.arenaUser.name};
+    await put('lexicon-content','lexicon-'+entry.title,after,tx);await put('content-version','content-version-'+requestId,{target:entry.title,section:'lexicon',before,after,date:after.updatedAt,actor:req.arenaUser.name},tx);
    }else if(action==='site-text-save'||action==='site-text-reset'){
     if(!Object.hasOwn(SITE_COPY,String(target)))throw Error('Textavsnittet saknas.');
     before=await record('site-text-'+target,tx)||null;
