@@ -15,7 +15,7 @@ export function renameDivisionReferences(value:any):any{
  return value;
 }
 export async function migrateAtlasRelease(tx:any,now=new Date()){
- await tx.execute(sql`SELECT pg_advisory_xact_lock(719201)`);
+ await tx.execute(sql`SELECT pg_advisory_xact_lock(719301)`);
  const key='atlas-release-101';if(await record(key,tx))return false;
  const moved:any[]=[];const all=await tx.select().from(clubs),byId=new Map<string,any>();
  for(const c of all){
