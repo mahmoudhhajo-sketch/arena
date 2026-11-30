@@ -1,6 +1,18 @@
 {
-  "include": ["src", "server.ts", "vite.config.ts"],
-  "exclude": ["node_modules", "dist", "data", "testbuild-v15", ".local-tools"],
+  "include": [
+    "src",
+    "server.ts",
+    "vite.config.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist",
+    "data",
+    "testbuild-v15",
+    ".local-tools",
+    "src/lib/firebase.ts",
+    "src/lib/firebase-admin.ts"
+  ],
   "compilerOptions": {
     "target": "ES2022",
     "experimentalDecorators": true,
