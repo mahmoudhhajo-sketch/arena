@@ -4,7 +4,7 @@ import {eq,sql} from 'drizzle-orm';
 import {db} from '../db';
 import {clubs,worldState} from '../db/schema';
 import {record,records,put} from './records';
-import {FRIENDLY_VENUES,friendlyKickoff,swedishDay} from '../constants/friendlies';
+import {FRIENDLY_VENUES,friendlyKickoff,swedishDay,hasFixtureOnDay} from '../constants/friendlies';
 
 export async function friendlyNotice(tx:any,club:any,id:string,title:string,body:string,extra:any={},sendMail=true){
  const date=new Date().toISOString();
@@ -14,7 +14,7 @@ export async function friendlyNotice(tx:any,club:any,id:string,title:string,body
 export function registerFriendlies(app:Express){
  const route=(method:'get'|'post',path:string,fn:(req:any)=>Promise<any>)=>app[method](path,async(req,res)=>{try{res.json(await fn(req))}catch(e:any){res.status(400).json({error:e.message})}});
  const own=async(req:any,tx:any=db)=>{if(req.arenaUser?.guest)throw Error('Logga in med ditt lag.');const [club]=await tx.select().from(clubs).where(eq(clubs.userId,req.arenaUser?.userId||''));if(!club||club.isBot)throw Error('Du behöver ett eget lag.');return club;};
- const available=async(tx:any,ids:string[],date:string)=>{const fixtures=[...await records('fixture',tx),...await records('friendly-fixture',tx)];if(fixtures.some(f=>ids.some(id=>f.homeId===id||f.awayId===id)&&swedishDay(f.date)===swedishDay(date)))throw Error('Ett av lagen har redan en match den dagen.');};
+ const available=async(tx:any,ids:string[],date:string)=>{const fixtures=[...await records('fixture',tx),...await records('friendly-fixture',tx),...await records('cup-fixture',tx)];if(hasFixtureOnDay(fixtures,ids,date))throw Error('Ett av lagen har redan en match den dagen.');};
  route('get','/api/friendly-options/:target',async req=>{const club=await own(req);return {canChallenge:club.id!==req.params.target,venues:FRIENDLY_VENUES};});
  route('post','/api/friendly-challenges',async req=>db.transaction(async(tx:any)=>{
   await tx.execute(sql`SELECT pg_advisory_xact_lock(719143)`);

@@ -1,4 +1,7 @@
+import {initializeAtlasRelease} from './src/server/atlasRelease';
+import {canonicalDivision} from './src/constants/divisionAliases';
 import {registerRecruitmentCampaign} from './src/server/recruitmentCampaign';
+import {registerCup} from './src/server/cup';
 import {deliverWelcomeMail} from './src/server/welcomeMail';
 import {registerCoachLicense} from './src/server/coachLicense';
 import {initializeRevision39} from './src/server/revision39';
@@ -104,6 +107,8 @@ const PORT = Number(process.env.PORT || 3000);
 
 app.use(express.json({limit:"1mb"}));
 
+app.param('division',(req:any,_res,next,value)=>{req.params.division=canonicalDivision(value);next()});
+app.use('/api',(req:any,_res,next)=>{if(typeof req.query.division==='string')req.query.division=canonicalDivision(req.query.division);if(typeof req.query.category==='string')req.query.category=canonicalDivision(req.query.category);if(req.body&&typeof req.body.category==='string')req.body.category=canonicalDivision(req.body.category);next()});
 registerClubIdAliases(app);
 registerAuth(app);
 registerCoachLicense(app);
@@ -126,7 +131,7 @@ registerArtifactMarket(app);
 
 registerFeatures(app);
 
-registerExpansion(app);
+registerExpansion(app);registerCup(app);
 
 
 
@@ -880,7 +885,7 @@ async function startServer() {
   await initializeExpansion();
 
   await initializeFeatures();
-  await initializeRevision8();await initializeUnreservedBids();await initializeMatchMerit();await initializeRevision13();await initializeRevision14();await initializeRevision15();await initializeRevision16();await initializeRevision17();await initializeRevision18();await initializeRevision19();await initializeRevision20();await initializeRevision21();await initializeRevision22();await initializeRevision23();await initializeRevision24();await initializeRevision25();await initializeRevision26();await initializeRevision27();await initializeRevision28();await initializeRevision29();await initializeRevision30();await initializeRevision31();await initializeRevision32();await initializeRevision34();await initializeRevision35();await initializeRevision36();await initializeRevision37();await initializeRevision38();await initializeRevision39();
+  await initializeRevision8();await initializeUnreservedBids();await initializeMatchMerit();await initializeRevision13();await initializeRevision14();await initializeRevision15();await initializeRevision16();await initializeRevision17();await initializeRevision18();await initializeRevision19();await initializeRevision20();await initializeRevision21();await initializeRevision22();await initializeRevision23();await initializeRevision24();await initializeRevision25();await initializeRevision26();await initializeRevision27();await initializeRevision28();await initializeRevision29();await initializeRevision30();await initializeRevision31();await initializeRevision32();await initializeRevision34();await initializeRevision35();await initializeRevision36();await initializeRevision37();await initializeRevision38();await initializeRevision39();await initializeAtlasRelease();
 
   });
   await tickWorld();

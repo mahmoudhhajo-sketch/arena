@@ -9,6 +9,8 @@ export const LICENSE_TASKS = [
  {id:'report',chapter:2,title:'Läs matchen och statistiken',hint:'Efter slutsignalen: öppna matchreferatet och välj Lagstatistik eller Spelarstatistik. Jämför försök, lyckade handlingar och resultat.',target:'report'},
  {id:'economy',chapter:3,title:'Lär känna klubbens ekonomi',hint:'Öppna ekonomi och granska inkomster och återkommande kostnader. Lämna utrymme i kassan för kommande veckor.',target:'ekonomi'},
  {id:'market',chapter:3,title:'Undersök transfermarknaden',hint:'Öppna en spelare som är till salu. Jämför egenskaper och lön med din trupp. Du behöver inte lägga något bud.',target:'transfer'},
+ {id:'coach',chapter:3,title:'Lär känna tränarna',hint:'Öppna tränarfliken och jämför tränarnas egenskaper, lön och kontrakt. Du behöver inte anställa någon för att slutföra uppgiften.',target:'tranare'},
+ {id:'scout',chapter:3,title:'Upptäck talangjakten',hint:'Öppna talangjakten. Läs om scouten, resorna och orternas talangpotential. När en talang hittas får du granska spelaren innan du väljer att värva.',target:'talangjakt'},
  {id:'goal',chapter:3,title:'Välj din riktning',hint:'Vad vill du främst arbeta med denna säsong? Detta är din egen målsättning, ingen extra spelbonus.',target:'goal'},
 ] as const;
 export const LICENSE_CHAPTERS=['Dina första order','Den första drabbningen','Vägen till makten'];

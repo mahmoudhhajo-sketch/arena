@@ -169,6 +169,7 @@ export type MatchEventType =
   | 'FIGHT_START'
   | 'FIGHT_RESULT'
   | 'ARTIFACT'
+  | 'FLEE'
   | 'INJURY'
   | 'SUBSTITUTION'
   | 'PERIOD_END'
@@ -223,6 +224,10 @@ export interface TeamMatchStats {
 }
 
 export interface MatchReport {
+  cup?:boolean;
+  neutral?:boolean;
+  durationMinutes?:number;
+  cupResult?:{winnerId:string;loserId:string;side:'home'|'away';method:string;raw:{home:number;away:number};extraPeriod:boolean};
   engineVersion?:number;
   portSurcharge?:number;
   underlag?: PitchUnderlag;

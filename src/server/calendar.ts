@@ -1,6 +1,8 @@
 import {correctAermirLegend92} from './legendNameCorrection92';
 import {initializeManaStoneLifetimes} from './manaStoneLifetime';
 import {manaStoneIncome} from '../engine/manaArtifacts';
+import {arenaTrainingFactor} from '../engine/arenaFacilities';
+import {deliverLaboratory} from './arenaFacilities';
 import {expireCoaches} from './coachContracts';
 import {weeklyMagicThresholds,refreshMagicPrices} from './magicPrices';
 import {earnedMagicLevel,regenerateMana} from '../engine/magicEconomy';
@@ -23,7 +25,7 @@ export async function advanceCalendar(until:Date){
   await db.transaction(async(tx:any)=>{
    const latest=await record('calendar-clock',tx);if(new Date(latest.last)>=at)return;
    await expireCoaches(at,tx);
-   const potentialStart=await record('training-potential-start',tx);
+   const potentialStart=await record('training-potential-start',tx);const magicPotentials=new Map((await records('training-potential',tx)).map(r=>[r.playerId,r.value]));
    const all=await tx.select().from(clubs),squad=await tx.select().from(players);
    const managed=all.filter((c:any)=>!c.isBot),average=managed.reduce((sum:number,c:any)=>sum+c.doctorInvestment,0)/Math.max(1,managed.length);
    const recovery=new Map((await records('recovery',tx)).map(r=>[r.playerId,r]));
@@ -45,7 +47,7 @@ export async function advanceCalendar(until:Date){
     if(sunday&&c&&!p.isMercenary){
      const dates=(participation.get(p.id)?.dates||[]).filter((d:string)=>+new Date(d)>weekStart&&+new Date(d)<=+at);
      const appearances=participation.get(p.id)?.appearances||[];
-     const trained=weeklyPositionTraining(p.attributes,c.trainingPoints,appearances,+at,weekStart,trainingCarry.get(p.id)||{},trainingScaleAt(at)*trainingPotential(p.id,potentialStart?.lastExistingId??Number.MAX_SAFE_INTEGER));
+     const trained=weeklyPositionTraining(p.attributes,c.trainingPoints,appearances,+at,weekStart,trainingCarry.get(p.id)||{},arenaTrainingFactor(c.arena)*trainingScaleAt(at)*(magicPotentials.get(p.id)??trainingPotential(p.id,potentialStart?.lastExistingId??Number.MAX_SAFE_INTEGER)));
      update.attributes=trained.attributes;
      await put('training-remainder','training-remainder-'+p.id,{playerId:p.id,remainders:trained.remainders},tx);
      if(p.artifacts?.includes('seven-mile-boots')&&c.trainingPoints.kondition===0)update.attributes.kondition=p.attributes.kondition;
@@ -91,6 +93,7 @@ export async function advanceCalendar(until:Date){
    if(sunday){
     for(const c of all){
      if(c.createdAt>at)continue;
+     await deliverLaboratory(c,at,tx);
      if(!c.isBot){const changes=trainingReports.get(c.id)||[];await teamNews(tx,c.id,'training-'+at.toISOString(),'Veckans träning är genomförd',changes.length?'Följande synliga egenskapsnivåer ökade:\n\n'+changes.join('\n'):'Träningen är genomförd. Ingen spelare passerade en ny synlig egenskapsnivå denna vecka.');}
     }
    }

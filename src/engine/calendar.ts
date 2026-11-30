@@ -65,11 +65,11 @@ const trainingSlotWeights:Record<TrainableAttribute,Record<string,number>>={
  malvakt:{goal:1,'1-0':1,'1-2':1},
  tuffhet:{goal:.5,'0-0':.5,'0-1':.5,'0-2':.5,'1-0':.75,'1-1':.75,'1-2':.75,'2-0':1,'2-1':1,'2-2':1}
 };
-export function positionalTrainingMatches(appearances:Array<{date:string;slots:string[]}>,key:TrainableAttribute,after:number,before:number){return appearances.filter(a=>+new Date(a.date)>before&&+new Date(a.date)<=after).reduce((sum,a)=>sum+Math.max(0,...a.slots.map(slot=>trainingSlotWeights[key][slot]||0)),0);}
+export function positionalTrainingMatches(appearances:Array<{date:string;slots:string[];competition?:string}>,key:TrainableAttribute,after:number,before:number){return appearances.filter(a=>+new Date(a.date)>before&&+new Date(a.date)<=after).reduce((sum,a)=>sum+Math.max(0,...a.slots.map(slot=>trainingSlotWeights[key][slot]||0)),0);}
 export const positionTrainingWeights:Record<TrainableAttribute,Record<string,number>>={
  ...trainingSlotWeights,
  markering:{'2-0':1,'2-1':1,'2-2':1,'1-0':.5,'1-1':.5,'1-2':.5},
- passning:{'2-0':1,'2-1':1,'2-2':1,'1-1':1,goal:.5},
+ passning:{'2-0':1,'2-1':1,'2-2':1,'1-0':1,'1-1':1,'1-2':1,goal:.5},
  teknik:{'0-0':1,'0-1':1,'0-2':1,'1-0':.5,'1-1':.5,'1-2':.5},
  speluppfattning:{...trainingSlotWeights.speluppfattning,goal:.1},
  skott:{'0-0':1,'0-1':1,'0-2':1,'1-0':.5,'1-2':.5,'1-1':.15},
@@ -81,24 +81,25 @@ export function trainingPotential(playerId:number,lastExistingId:number){
  let x=Math.imul(playerId^0x51f15e,0x45d9f3b);x=Math.imul(x^(x>>>16),0x45d9f3b);x=(x^(x>>>16))>>>0;
  return .9+(x%2001)/10000;
 }
-export function weeklyPositionTraining(attributes:PlayerAttributes,allocation:Record<TrainableAttribute,number>,appearances:Array<{date:string;slots:string[]}>,after:number,before:number,carry:TrainingRemainders={},gainScale=TRAINING_GAIN_SCALE){
+export function weeklyPositionTraining(attributes:PlayerAttributes,allocation:Record<TrainableAttribute,number>,appearances:Array<{date:string;slots:string[];competition?:string}>,after:number,before:number,carry:TrainingRemainders={},gainScale=TRAINING_GAIN_SCALE){
  const modern=after>=Date.parse('2026-11-10T00:00:00Z');
  const played=appearances.filter(a=>+new Date(a.date)>before&&+new Date(a.date)<=after);
- const weights=Object.fromEntries(TRAINABLE_ATTRIBUTES.map(key=>[key,modern?played.reduce((sum,a)=>sum+Math.max(0,...a.slots.map(slot=>positionTrainingWeights[key][slot]||0)),0)*(played.length>=2?.75:1):positionalTrainingMatches(appearances,key,after,before)]));
+ const cupWeek=played.some(a=>a.competition==='cup'),participationShare=cupWeek&&played.length>=3?2/played.length:played.length>=2?.75:1;
+ const weights=Object.fromEntries(TRAINABLE_ATTRIBUTES.map(key=>[key,modern?played.reduce((sum,a)=>sum+Math.max(0,...a.slots.map(slot=>positionTrainingWeights[key][slot]||0)),0)*participationShare:positionalTrainingMatches(appearances,key,after,before)]));
  return attributeUpdate(attributes,allocation,0,weights,gainScale,carry,modern);
 }
-export function weeklyPositionAttributes(attributes:PlayerAttributes,allocation:Record<TrainableAttribute,number>,appearances:Array<{date:string;slots:string[]}>,after:number,before:number,gainScale=TRAINING_GAIN_SCALE):PlayerAttributes{
+export function weeklyPositionAttributes(attributes:PlayerAttributes,allocation:Record<TrainableAttribute,number>,appearances:Array<{date:string;slots:string[];competition?:string}>,after:number,before:number,gainScale=TRAINING_GAIN_SCALE):PlayerAttributes{
  return weeklyPositionTraining(attributes,allocation,appearances,after,before,{},gainScale).attributes;
 }
 
 // Kept for one-time historical repairs, which must invert the original curve.
-export function legacyWeeklyPositionAttributes(attributes:PlayerAttributes,allocation:Record<TrainableAttribute,number>,appearances:Array<{date:string;slots:string[]}>,after:number,before:number,gainScale=.85):PlayerAttributes{
+export function legacyWeeklyPositionAttributes(attributes:PlayerAttributes,allocation:Record<TrainableAttribute,number>,appearances:Array<{date:string;slots:string[];competition?:string}>,after:number,before:number,gainScale=.85):PlayerAttributes{
  const result={...attributes};for(const key of TRAINABLE_ATTRIBUTES){const load=Math.min(2,Math.max(0,(key==='tuffhet'?appearances.filter(a=>+new Date(a.date)>before&&+new Date(a.date)<=after).length:positionalTrainingMatches(appearances.map(a=>({...a,slots:key==='kondition'?a.slots.filter(s=>s!=='goal'):a.slots})),key,after,before)))),participation=load<=1?.55*load:.55+.45*(load-1),points=Math.min(10,Math.max(0,allocation[key]||0)),gain=gainScale*.25*points*participation*(key==='kondition'?2.25:1)/Math.pow(1.03,Math.max(0,attributes[key]));result[key]=Math.max(0,Math.round((attributes[key]+gain-(key==='kondition'&&points===0?.15:0))*1000)/1000)}return result;
 }
 // Recover the three-decimal base values that produced an already applied
 // weekly update. This is used only by data corrections; ordinary training
 // always moves forward through weeklyPositionAttributes.
-export function reverseWeeklyPositionAttributes(afterAttributes:PlayerAttributes,allocation:Record<TrainableAttribute,number>,appearances:Array<{date:string;slots:string[]}>,after:number,before:number,gainScale=1):PlayerAttributes{
+export function reverseWeeklyPositionAttributes(afterAttributes:PlayerAttributes,allocation:Record<TrainableAttribute,number>,appearances:Array<{date:string;slots:string[];competition?:string}>,after:number,before:number,gainScale=1):PlayerAttributes{
  const result={...afterAttributes};
  for(const key of TRAINABLE_ATTRIBUTES){
   let low=Math.max(0,afterAttributes[key]-7),high=afterAttributes[key]+1;

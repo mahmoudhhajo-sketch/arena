@@ -14,3 +14,7 @@ export function friendlyKickoff(day:string,now=new Date()){
  if(+kickoff<=+now)throw Error('Avkast måste ligga i framtiden.');
  return kickoff.toISOString();
 }
+
+export function hasFixtureOnDay(fixtures:Array<{homeId:string;awayId:string;date:string}>,clubIds:string[],date:string){
+ return fixtures.some(f=>clubIds.some(id=>f.homeId===id||f.awayId===id)&&swedishDay(f.date)===swedishDay(date));
+}

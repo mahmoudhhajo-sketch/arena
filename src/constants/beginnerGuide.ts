@@ -165,7 +165,7 @@ Vill du pröva en uppställning utan att riskera truppens hälsa? Öppna ett ann
 
 Vänskapsmatcher börjar klockan 19.00 svensk tid på måndagar, onsdagar, torsdagar, lördagar och söndagar. Varje lag kan spela högst en match per dag. Hemmalaget väljer mellan tre kostnadsfria allmänna träningsplaner med gräs, jord eller sten. Gör uppställningen på matchsidan precis som till en seriematch, och följ sedan referatet genom att uppdatera sidan.
 
-Skadade spelare får delta. Spelare kan skadas och behöva bytas ut under vänskapsmatchen. Efter slutsignalen försvinner skadorna från just den matchen; tidigare skador påverkas inte och ingen permanent skada tillkommer. Matchen ger inget träningsunderlag, inga formförändringar, meriter eller tävlingsstatistik. Det kommer ingen publik och laget får inga matchintäkter. Magi och fribrytare har däremot sina vanliga kostnader. Välj match när du kastar magi: magi avsedd för serien förbrukas inte i en vänskapsmatch. Besvärjelser som varar flera matcher fortsätter inom samma matchtyp. Fribrytarens kontrakt förbrukas som vanligt. Resultatet sparas bland vänskapsmatcherna.`},
+Skadade spelare får delta. Spelare kan skadas och behöva bytas ut under vänskapsmatchen. Efter slutsignalen försvinner skadorna från just den matchen; tidigare skador påverkas inte och ingen permanent skada tillkommer. Matchen ger inget träningsunderlag, inga formförändringar, meriter eller tävlingsstatistik. Det kommer ingen publik och laget får inga matchintäkter. Magi och fribrytare har däremot sina vanliga kostnader. Välj match när du kastar magi: magi avsedd för serien förbrukas inte i en vänskapsmatch. Fler­matchersmagi räknas i seriematcher och verkar även i vänskaps- och cupmatcher däremellan utan att dessa förbrukar varaktigheten. Fribrytarens kontrakt förbrukas som vanligt. Resultatet sparas bland vänskapsmatcherna.`},
  {id:2,group:'Lär känna laget',title:'Mambennas folk',body:`Klubben har en huvudras, men truppen kan innehålla flera folk. Rasen ger en bakgrund och vissa vanliga styrkor, inte en garanti för hur en enskild spelare fungerar.
 
 - Människor är allsidiga och har ofta fallenhet för markering. Deras huvudstad är Skeppsvye.
@@ -207,7 +207,7 @@ Kontrollera skador, roll, lön och egenskaper tillsammans. En dyr spelare är in
  {id:10,group:'Utveckla truppen',title:'Träning: välj vad laget ska utveckla',body:`På träningssidan fördelar du pluppar mellan egenskaper. Plupparna visar hur mycket av lagets träning du lägger på varje område. Fler pluppar ger mer fokus, men två pluppar betyder inte automatiskt dubbelt så stor egenskapsökning eller två steg på ordskalan.
 
 ## Matchpositionen avgör vilken träning spelaren får
-Spelaren behöver ha spelat på en position där egenskapen används. En match ger 100 procent av träningen för den spelade positionen. Spelar han två matcher får varje match 75 procent, som mest 150 procent totalt. En målvakt som står i mål en gång och vilar nästa match får 100 procent målvaktsträning. Står han i mål en gång och spelar innermitt nästa får han 75 procent målvaktsträning; står han i mål båda gångerna får han 150 procent. Det är deltagandet och positionen som räknas, inte om spelaren vann, spelade bra eller följde en viss taktik.
+Spelaren behöver ha spelat på en position där egenskapen används. En match ger 100 procent av träningen för den spelade positionen. Spelar han två matcher får varje match 75 procent, sammanlagt 150 procent. Med två seriematcher och en cupmatch blir underlaget i stället 200 procent, fördelat över de tre matchernas positioner. En målvakt som står i mål en gång och vilar nästa match får 100 procent målvaktsträning. Står han i mål en gång och spelar innermitt nästa får han 75 procent målvaktsträning; står han i mål båda gångerna får han 150 procent. Det är deltagandet och positionen som räknas, inte om spelaren vann, spelade bra eller följde en viss taktik.
 
 ## Vilken position tränar vad?
 Börja med vad du vill träna och välj sedan matchposition. Samma egenskap kan ge olika mycket träning på olika positioner.
@@ -215,7 +215,7 @@ Börja med vad du vill träna och välj sedan matchposition. Samma egenskap kan 
 - Kondition: alla spelade positioner, även målvakter.
 - Snabbhet: ytterback, yttermitt och ytteranfall. Ingen snabbhetsträning i mitten eller i mål.
 - Markering: mest på backar, mindre på mittfältare.
-- Passning: mest på backar och innermitt, mindre i mål. Ingen på anfallare eller yttermitt.
+- Passning: på backar och alla mittfältare, även yttermittar. Målvakter får mindre passningsträning. Anfallare får ingen passningsträning.
 - Teknik: mest på inner- och ytteranfallare, mindre på mittfältare. Ingen på backar eller målvakter.
 - Speluppfattning: mest på innerback, innermitt och inneranfall, lite på kanterna och en liten del i mål.
 - Skott: mest på inner- och ytteranfallare, mindre på yttermitt och en liten del på innermitt.
@@ -281,7 +281,7 @@ Budfliken skiljer på pågående och avslutade affärer. Kontrollera om du leder
 Öppna spelarens profil för att lägga ut honom till försäljning. Spelet föreslår ett utgångspris som du kan justera. Budhistorik och avslutade övergångar hjälper dig att följa affären.
 
 Spelarlön är en löpande kostnad. Lönerna räknas om mellan säsongerna efter Kejsarspelen, inte efter varje veckas träning.`},
- {id:26,group:'Utveckla truppen',title:'Fribrytare: förstärkning för en match',body:`En fribrytare är en spelare som du hyr till nästa seriematch i stället för att köpa permanent. Det kan vara ett sätt att ersätta en skadad nyckelspelare eller förstärka en särskild position.
+ {id:26,group:'Utveckla truppen',title:'Fribrytare: förstärkning för en match',body:`En fribrytare är en spelare som du hyr till nästa match i stället för att köpa permanent. Det kan vara ett sätt att ersätta en skadad nyckelspelare eller förstärka en särskild position.
 
 ## Så fungerar hyran
 Du betalar en engångsavgift, inte spelarens vanliga veckolön. Kontrollera matchen och placera den inhyrde där han behövs. En stjärna i uppställningen hjälper dig att känna igen honom.
@@ -318,17 +318,21 @@ En värvad talang blir en vanlig klubbspelare med lön och träningsbehov. Talan
 Utrustning som Gripstövlar och Silverhandske hjälper bäraren. När en sådan artefakt har bundits till en spelare kan den inte tas av och flyttas till någon annan. Den följer med om spelaren säljs. Permanenta egenskapsbonusar räknas också in när lönerna revideras efter kejsarspelen.
 
 ## Brygder som förbrukas
-Örtbrygd läker hela spelarens aktuella skada. Svartbrygd förbättrar formen. Drakblod ger en tillfällig förstärkning som avtar under åtta dagar, men lämnar permanent slitage. En tuff kropp står bättre emot detta pris.
+Örtbrygd läker hela spelarens aktuella skada. Svartbrygd förbättrar formen. Drakblod ger en tillfällig förstärkning som avtar under åtta dagar, men lämnar permanent slitage. En tuff kropp står bättre emot detta pris. Drakblod kan också skrämma närbelägna motståndare från planen om deras tuffhet inte räcker till.
 
 ## Portal för talangscouten
 Portal används från förrådet, inte på en spelare. Den flyttar din anställda talangscout direkt till vald ort och förbrukas. Sökningen efter en talang börjar först när du ger scouten ett nytt sökuppdrag.
 
 ## Föremål för hela klubben
-Mångrenens stav verkar från förrådet och öppnar andra rasers magiska traditioner under sin livslängd. Krigsherrarnas Ed upphäver rasblandningens extra negativa effekt på lagandan när tavlan finns i klubbens förråd. Den vanliga omställningen när en ny spelare ansluter finns fortfarande kvar. Ett föremål som ligger ute till försäljning ska inte räknas som aktiv klubbutrustning.
+Sae Isums stav verkar från förrådet och öppnar andra rasers magiska traditioner under sin livslängd. Krigsherrarnas Ed upphäver rasblandningens extra negativa effekt på lagandan när tavlan finns i klubbens förråd. Den vanliga omställningen när en ny spelare ansluter finns fortfarande kvar. Ett föremål som ligger ute till försäljning ska inte räknas som aktiv klubbutrustning.
+
+Manasten ger en extra mana per dag från förrådet i tjugo veckor från första förvärvet. Försäljning förlänger inte tiden. Flera stenar verkar tillsammans. Kvickrot förbrukas på laget och ger lite läkning, bättre form och starkare moral.
+
+Kejsarseriens vinnare får ett Manakluster, det enda sättet att skapa ett nytt sådant föremål. Det förbrukas när det ger lika mycket mana som laget redan har, med högst 300 mana i tillskott. Klustret kan säljas mellan lag, men Kejsaren lägger aldrig ut det.
 
 ## Alla artefakter
 Nedan ser du föremålens verkan. Samma budprinciper som på spelarmarknaden gäller även här.`},
- {id:14,group:'Magi och föremål',title:'Magi och mana',body:`Mana är kraften som behövs för att kasta besvärjelser. Fler­matchersmagi som Aura räknas i spelade seriematcher. Den verkar även i vänskapsmatcher däremellan, utan att de förbrukar någon av seriematcherna. Den valda startmatchen avgör när besvärjelsen börjar verka. Maginivån bestämmer vilka besvärjelser klubben kan använda. Du börjar utan mana på nivå noll och bygger upp verksamheten genom din satsning på magi.
+ {id:14,group:'Magi och föremål',title:'Magi och mana',body:`Mana är kraften som behövs för att kasta besvärjelser. Aura gäller två spelade seriematcher och kan inte kombineras med drakblod. Den verkar även i vänskaps- och cupmatcher däremellan, utan att de förbrukar någon av seriematcherna. Den valda startmatchen avgör när besvärjelsen börjar verka. Maginivån bestämmer vilka besvärjelser klubben kan använda. Du börjar utan mana på nivå noll och bygger upp verksamheten genom din satsning på magi.
 
 ## Bygg upp magin
 Din satsning jämförs med andra managerstyrda lag. Nivågränserna uppdateras varje söndag. De högre kunskaperna kräver också uthållighet över tid. Mana tillkommer dagligen och kan sparas utan övre gräns.
@@ -341,7 +345,7 @@ Varje besvärjelse anger mål, kostnad och hur länge den gäller. Vissa riktas 
 Magi påverkar matchen även när bonusen inte visas som en ändrad grundegenskap i spelarprofilen. Andra lag ska inte kunna läsa dina spelares hemliga förberedelser där.
 
 ## Olika traditioner
-Människornas magiker kallas Präst, dvärgarnas Smed, alvernas Druid och orchernas Shaman. Raserna har olika besvärjelser. Alla har tillgång till Antimagi på hög nivå, men den kan användas bara en gång per säsong. Mångrenens stav kan öppna andra traditioner; nivå och mana behövs fortfarande.
+Människornas magiker kallas Präst, dvärgarnas Smed, alvernas Druid och orchernas Shaman. Raserna har olika besvärjelser. Alla har tillgång till Antimagi på hög nivå, men den kan användas bara en gång per säsong. Sae Isums stav kan öppna andra traditioner; nivå och mana behövs fortfarande.
 
 Kombinera magin med din matchplan. Den är ett stöd till laget, inte en garanti för seger.`},
  {id:18,group:'Driv klubben',title:'Arenor och publik',body:`## Boka en hemmamatch
@@ -355,7 +359,7 @@ Publiken ger både inkomster och hemmastöd. Kejsarens indrivning av förfallna 
 ## Underlag, ära och skräck
 Underlaget påverkar hur väl olika spelare trivs. Goblins och troll är neutrala på underlagen. Vädret spelar också in.
 
-Arenans ära stärker bara hemmalagets mod och självsäkerhet och hjälper spelarna att våga utnyttja ett läge. Skräck sätter press på bortalaget och kan bidra till misstag; tuffa spelare står emot bättre. Se arenan som en del av matchens förutsättningar, inte som en säker vinstknapp.
+Arenans ära stärker bara hemmalagets mod och självsäkerhet och hjälper spelarna att våga utnyttja ett läge. Skräck sätter press på bortalaget och kan bidra till misstag. En spelare som inte står emot kan fly från planen; tuffa spelare klarar pressen bättre. En tillgänglig reserv kan ersätta den som flytt, utan att flykten i sig orsakar skada. Se arenan som en del av matchens förutsättningar, inte som en säker vinstknapp.
 
 Arenaval och valbart underlag låses en timme före avkast. Tidpunkten visas i matchplaneringen.
 
@@ -455,7 +459,39 @@ Håll god ton och respektera andras privata uppgifter. De gemensamma reglerna fi
 
 Insatsen är 8 000 guld per omgång. Vinnaren tar potten; flera vinnare delar lika. En redan betald kupong kan ändras före spelstopp utan en ny insats.
 
-Tidigare omgångar visar resultat och vinnare. Topplistorna låter dig följa hur det gått under säsongen och totalt. Tänk på att insatsen är guld som annars kunde ha använts i klubben.`}
+Tidigare omgångar visar resultat och vinnare. Topplistorna låter dig följa hur det gått under säsongen och totalt. Tänk på att insatsen är guld som annars kunde ha använts i klubben.`},
+ {id:28,group:'Tävla och följ spelet',title:'Kejsarcupen',body:`Kejsarcupen är rikets utslagsturnering. Alla 400 lag deltar automatiskt från säsong 2. Varje söndag klockan 19 svensk tid spelas en omgång. Vinner du går du vidare; förlorar du är cupäventyret slut för den här säsongen. Serien fortsätter som vanligt på tisdagar och fredagar.
+
+## Vägen till finalen
+Alla lag i division 3 och 18 lag i division 2 spelar kvalomgången. Övriga lag går direkt till omgång 2. Division 2:s användarlag prioriteras för direktplatserna, därefter avgör merit och vid lika merit lottning. Seedningen bestäms vid säsongsstart och ändras inte under cupen.
+
+Efter kvalet återstår 256 lag. Nya motståndare lottas efter varje färdigspelad omgång. Finalen spelas den nionde söndagen. På Kejsarcupen i menyn ser du lottning, resultat, ditt lags nästa match och tidigare cupmästare.
+
+## Hemmaplan och publik
+Till och med kvartsfinal får laget från den lägre divisionen hemmaplan. På samma divisionsnivå går hemmaplan till laget med lägre merit; lika merit avgörs genom lottning. Hemmalaget spelar på sin egen arena, eller den allmänna arenan om det saknar en egen. Hemmalaget väljer inträde och behåller publikintäkterna. Besöksintresset utgår från laget från den högre divisionen, men arenans kapacitet begränsar publiken.
+
+Semifinalerna och finalen spelas på neutralt underlag utan hemmafördel. Finalarenan heter Kejsararenan. Inget lag får vanliga hemmaintäkter i dessa neutrala matcher.
+
+## En riktig tävlingsmatch
+Planera uppställning och magi från cupmatchens sida. Cupmatcher ger vanlig matchträning, formförändringar och skador. Fribrytare kan användas och förbrukar en match som vanligt. Cupresultatet räknas inte in i serietabellen. I Statistik kan du välja seriespel, cup eller båda.
+
+En spelad tävlingsmatch under träningsveckan ger fullt träningsunderlag. Två ger 150 procent och två seriematcher plus en cupmatch ger 200 procent. Positionerna spelaren faktiskt har spelat avgör fortfarande vilka egenskaper som tränas. Vänskapsmatcher ger ingen träning och fribrytare tränas inte.
+
+Aura gäller två seriematcher och fungerar även i cupmatcher, men dess varaktighet räknas fortfarande i seriematcher. En besvärjelse för en enda match gäller bara matchen du väljer.
+
+## Om matchen blir oavgjord
+Flest vunna perioder avgör. Vid lika många jämförs lagens sammanlagda poäng i perioderna. Är också de lika spelas en extra period på 15 minuter. Om lagen fortfarande inte kan skiljas åt avgör lotten. Du följer även förlängningen i realtid genom att uppdatera matchsidan.
+
+## Belöningar
+Varje cupseger ger 0,1 merit. Frilott ger ingen merit. Mästaren får dessutom 10 merit i segerbonus.
+
+| Placering | Prispengar |
+| --- | --- |
+| Cupmästare | 1 000 000 guld |
+| Finalförlorare | 500 000 guld |
+| Förlorande semifinalist | 250 000 guld |
+
+Pengarna betalas när laget har spelat sin sista cupmatch. Cuphistoriken finns kvar även efter säsongsbytet.`},
 ] as const;
 
 export const guide: Array<[string,string]> = BEGINNER_CHAPTERS.map(c=>[c.title,c.body]);
