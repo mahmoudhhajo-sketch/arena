@@ -43,9 +43,9 @@ export function wageAttributeContribution(value: number): number {
   return WAGE_SKILL_STEPS[lower] + (WAGE_SKILL_STEPS[lower + 1] - WAGE_SKILL_STEPS[lower]) * (x - lower);
 }
 
-export function calculateSeasonWage(attrs: PlayerAttributes): number {
+export function calculateSeasonWage(attrs: PlayerAttributes, goalkeeperWeight = 1.8): number {
   const weights: Partial<Record<keyof PlayerAttributes, number>> = {
-    skott: 1, tuffhet: 1, malvakt: 3,
+    skott: 1, tuffhet: 1, malvakt: goalkeeperWeight,
     snabbhet: .65, markering: .65, passning: .65, teknik: .65, speluppfattning: .65,
     kondition: .25, aggressivitet: 0,
   };

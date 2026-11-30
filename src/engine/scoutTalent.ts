@@ -15,6 +15,7 @@ export function scoutTalent(attributes:PlayerAttributes,potential:number,deep:bo
   out[primary]=Math.round(Math.max(out[primary],exceptional?7+random()*2:5.5+random()*1.8)*1000)/1000;
   if(exceptional){const others=keys.filter(k=>k!==primary),secondary=others[Math.min(others.length-1,Math.floor(random()*others.length))];out[secondary]=Math.round(Math.max(out[secondary],5+random()*1.5)*1000)/1000;}
  }
+ for(const key of Object.keys(out) as Array<keyof PlayerAttributes>)if(key!=='aggressivitet')out[key]=Math.min(9.4,out[key]);
  return out;
 }
 export const scoutPotentialCost=(deep:boolean)=>deep?1:.5;

@@ -8,9 +8,9 @@ const venuePlaces=[
  ['Alymoon','Alymoons lövkrans'],['Alymoon','Månportens lund'],['Tvillingstäderna','Tvillingstädernas örnnäste'],['Tvillingstäderna','Tvillingvallen'],
  ['Larutappe','Larutappes järnport'],['Larutappe','Gillesgården'],['Clamklyte','Clamklytes klanvall'],['Clamklyte','Krigstrummornas gård'],
  ['Skeppsvye','Skeppsvyes saltvall'],['Skeppsvye','Hamnhuggets arena'],['Miltrand','Miltrands havsvall'],['Bortomgårda','Bortomgårdas kronvall'],
- ['Strandjorne','Strandjornes örngård'],['Lågfiske','Lågfiskes nätvall'],['Hillgrunby','Hillgrunbys stridsgård'],['Vemjelsen','Vemjelsens skogsgård'],
+ ['Strandjorme','Strandjormes örngård'],['Låghiske','Låghiskes nätvall'],['Hillgrunby','Hillgrunbys stridsgård'],['Vemjelsen','Vemjelsens skogsgård'],
  ['Nätarhamn','Nätarhamns kajgård'],['Nordstorme','Nordstormes granitgård'],['Skogskymning','Skymningslunden'],['Stormråde','Stormrådes hammarring'],
- ['Vattnaglod','Vattnaglods grönvalv'],['Skogsmunte','Skogsmunte lövvalv'],['Gloume','Gloumes stengård'],['Björkebo','Björkebos björkvall'],
+ ['Vattnaglöd','Vattnaglöds grönvalv'],['Skogsmunte','Skogsmunte lövvalv'],['Gloume','Gloumes stengård'],['Björkebo','Björkebos björkvall'],
  ['Rödmossen','Rödmossens jordvall'],['Skrothåla','Skrothålas skrotring']
 ];
 export const IMPERIAL_VENUES=venuePlaces.map(([town,name],i)=>{
