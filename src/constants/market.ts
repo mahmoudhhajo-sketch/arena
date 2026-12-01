@@ -5,7 +5,7 @@ import {PlayerAttributes} from '../types';
 export const ARTIFACTS=[
  {id:'siicus-tattoos',name:'Siicus tatueringar',price:45000,attribute:'tuffhet',bonus:0,rarity:'Sällsynt',supply:0,description:'Förtrollade tatueringar som kan få otuffa motståndare att tappa modet. Framställs genom magi'},
  {id:'quickroot',name:'Kvickrot',price:30000,attribute:'kondition',bonus:0,rarity:'Sällsynt',supply:2,description:'Läker lite aktuell skada hos lagets egna levande spelare, höjer deras form och stärker lagets moral. Förbrukas'},
- {id:'mana-stone',name:'Manasten',price:45000,attribute:'speluppfattning',bonus:0,rarity:'Sällsynt',supply:2,description:'Ger laget en extra mana varje dag i 20 veckor från första förvärvet. Flera stenar verkar tillsammans. Försäljning startar inte om tiden; till salu vilar kraften'},
+ {id:'mana-stone',name:'Manasten',price:45000,attribute:'speluppfattning',bonus:0,rarity:'Sällsynt',supply:2,description:'Aktiveras i förrådet och ger sedan laget en extra mana varje dag i 20 veckor. Oaktiverade stenar kan sparas och säljas utan att tiden börjar räknas. Flera stenar verkar tillsammans. Försäljning startar inte om en aktiverad stens tid; till salu vilar kraften'},
  {id:'mana-cluster',name:'Manakluster',price:0,attribute:'speluppfattning',bonus:0,rarity:'Unik',supply:0,description:'Kejsarens gåva till vinnaren av Kejsarserien. Fördubblar lagets befintliga mana, med högst 300 mana i tillskott. Förbrukas. Kan säljas mellan lag men läggs aldrig ut av Kejsaren'},
  {id:'portal',name:'Portal',price:28000,attribute:'speluppfattning',bonus:0,rarity:'Sällsynt',supply:2,description:'Öppnar en väg till valfri ort i Mambenna för din talangscout. Resan sker omedelbart. Sökandet efter en ny talang tar fortfarande tid. Förbrukas vid användning'},
 
