@@ -328,7 +328,7 @@ Portal används från förrådet, inte på en spelare. Den flyttar din anställd
 ## Föremål för hela klubben
 Sae Isums stav verkar från förrådet och öppnar andra rasers magiska traditioner under sin livslängd. Krigsherrarnas Ed upphäver rasblandningens extra negativa effekt på lagandan när tavlan finns i klubbens förråd. Den vanliga omställningen när en ny spelare ansluter finns fortfarande kvar. Ett föremål som ligger ute till försäljning ska inte räknas som aktiv klubbutrustning.
 
-Manasten ger en extra mana per dag från förrådet i tjugo veckor från första förvärvet. Försäljning förlänger inte tiden. Flera stenar verkar tillsammans. Kvickrot förbrukas på laget och ger lite läkning, bättre form och starkare moral.
+Manastenen måste aktiveras under Mina artefakter. Först då börjar den ge en extra mana per dag och dess tjugo veckor räknas ned. Du kan spara eller sälja en oaktiverad sten utan att förbruka någon tid. En redan aktiverad stens tid börjar inte om vid försäljning. Flera stenar verkar tillsammans. Kvickrot förbrukas på laget och ger lite läkning, bättre form och starkare moral.
 
 Kejsarseriens vinnare får ett Manakluster, det enda sättet att skapa ett nytt sådant föremål. Det förbrukas när det ger lika mycket mana som laget redan har, med högst 300 mana i tillskott. Klustret kan säljas mellan lag, men Kejsaren lägger aldrig ut det.
 
