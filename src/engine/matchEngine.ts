@@ -1,3 +1,4 @@
+import {luckCommentary,spellCommentary} from './magicCommentary';
 import {applyPreparedMagic,heavyBallFactor,PreparedMagic} from './preparedMagic';
 import {flightProbability,dragonFearStrength} from './fear';
 import {arenaFearCommentary} from './arenaAtmosphere';
@@ -229,7 +230,7 @@ export function simulateMatch(
    const side=homeSquad.active.includes(p)?'home':'away';
    if(!p.player.artifacts.includes('luck-amulet')||(luckUses.get(p.player.id)||0)>=2||rng.next()>=luckAmuletProbability(reason))return false;
    luckUses.set(p.player.id,(luckUses.get(p.player.id)||0)+1);
-   events.push({id:'luck-'+p.player.id+'-'+luckUses.get(p.player.id),period:luckPeriod,minute:luckMinute,type:'LUCK',teamSide:side,playerId:p.player.id,playerName:p.player.name,text:reason==='skada'?p.player.name+' snubblar undan i sista ögonblicket. Turamuletten glimmar och slaget som borde ha skadat spelaren träffar tom luft.':reason==='skott'?p.player.name+' ser bollen ändra riktning i en osannolik studs. Bollen som var på väg in styrs undan medan turamuletten glimmar.':reason==='duell'?p.player.name+' undkommer motståndarens grepp när en fot halkar. Turamuletten glimmar och närkampen tar en oväntad vändning.':reason==='brytning'?p.player.name+' får en lycklig studs till skänks. Turamuletten glimmar och motståndarens övertag försvinner.':reason==='boll'?p.player.name+' får bollen med sig genom en osannolik lucka. Turamuletten glimmar och det förlorade bollmomentet vänds.':p.player.name+' får en otrolig medstuds. Turamuletten glimmar när det hopplösa avslutet hittar rätt.',important:true} as any);
+   events.push({id:'luck-'+p.player.id+'-'+luckUses.get(p.player.id),period:luckPeriod,minute:luckMinute,type:'LUCK',teamSide:side,playerId:p.player.id,playerName:p.player.name,text:luckCommentary(p.player.name,reason,[p.player.id,luckPeriod,luckMinute,luckUses.get(p.player.id),reason].join(':')),important:true} as any);
    return true;
   };
   let ballHolder:number|undefined,lastPossession:string|undefined;
@@ -244,10 +245,10 @@ export function simulateMatch(
   const awayInjuries: Array<{ playerName: string; severity: number; playerId?: number }> = [];
 
   for(const [side,club,ps] of [['home',homeClub,homePlayers],['away',awayClub,awayPlayers]] as const)for(const p of ps.filter(p=>p.isMercenary&&!p.isDeceased))events.push({id:'mercenary-'+side+'-'+p.id,period:0,minute:0,type:'PREMATCH',teamSide:side,playerId:p.id,playerName:p.name,text:club.name+' låter täckelset falla: '+p.name+' har hyrts in som fribrytare för kvällens drabbning.',important:true} as any);
-  for(const [side,ps] of [['home',homePlayers],['away',awayPlayers]] as const)for(const p of ps.filter(p=>!p.isDeceased))for(const spell of activeSpells(p.artifacts))events.push({id:'magic-'+side+'-'+p.id+'-'+spell.id,period:0,minute:0,type:'PREMATCH',teamSide:side,playerId:p.id,playerName:p.name,text:p.name+({'elf':' står stilla medan löven viskar kring spelarens händer. ','orc':' slår näven mot bröstet medan en mörkröd glöd vaknar under huden. ','dwarf':' tecknar en runa i marken; stenen svarar med ett dovt dån. ','human':' höjer blicken mot läktarnas baner när ett blekt sken samlas kring axlarna. ','goblin':' knyter en vindlande tråd kring handleden och ler åt något ingen annan kan se. ','troll':' böjer huvudet; ett uråldrigt muller tycks stiga ur jorden. '}[p.race]||' känner en främmande kraft vakna. ')+spell.name+' har väckts inför avkast.',important:true} as any);
+  for(const [side,ps] of [['home',homePlayers],['away',awayPlayers]] as const)for(const p of ps.filter(p=>!p.isDeceased))for(const spell of activeSpells(p.artifacts))events.push({id:'magic-'+side+'-'+p.id+'-'+spell.id,period:0,minute:0,type:'PREMATCH',teamSide:side,playerId:p.id,playerName:p.name,text:spellCommentary(spell,p.name),important:true} as any);
   for(const [side,squad] of [['home',homeSquad],['away',awaySquad]] as const){const eligible=new Set([...squad.active.map(p=>p.player.id),...Array.from(squad.reservesBySlot.values()).flat().map(p=>p.id)]);for(const p of (side==='home'?homePlayers:awayPlayers).filter(p=>eligible.has(p.id)))if(p.artifacts.some(a=>a.startsWith('effect:dragon-blood:')&&Number(a.split(':')[2])>Date.now()))events.push({id:'dragon-'+p.id,period:0,minute:0,type:'PREMATCH',teamSide:side,playerId:p.id,playerName:p.name,text:p.name+' bär ännu drakblodets hetta i ådrorna. Brygdens kraft följer spelaren in i matchen.',important:true} as any);}
   events.push(...appliedMagic.notices);
-  for(const id of weatherInput?.spells||[])events.push({id:'magic-arena-'+id,period:0,minute:0,type:'PREMATCH',teamSide:'neutral',text:(spellById(id)?.name||id)+' sveper över arenan. Läktarnas sorl sjunker när den osynliga kraften drar genom portar och målringar inför avkast.',important:true} as any);
+  for(const id of weatherInput?.spells||[])events.push({id:'magic-arena-'+id,period:0,minute:0,type:'PREMATCH',teamSide:'neutral',text:spellCommentary(spellById(id)||{id,name:id,description:''}),important:true} as any);
   if(crowdEffects.portSurcharge>0)events.push({id:'imperial-gates',period:0,minute:0,type:'PREMATCH',teamSide:'neutral',text:'Kejsarens män väntar vid arenans portar. Deras extra avgift får en del av supportrarna att vända hem innan avkast.',important:true} as any);
   // Check walkover condition (Section 12 & 53)
   if (homeSquad.walkover || awaySquad.walkover) {
@@ -364,6 +365,7 @@ export function simulateMatch(
     const resetPositions=()=>{for(const [side,squad] of [['home',homeSquad],['away',awaySquad]] as const)for(const a of squad.active){const [row,col]=a.slotKey==='goal'?[2,1]:a.slotKey.split('-').map(Number);a.fieldRow=side==='away'?2-row:row;a.fieldCol=side==='away'?2-col:col;}};
     // Helper: Execute Uppkast (jump ball)
     function doUppkast(min: number): 'home' | 'away' {
+      luckPeriod=period;luckMinute=min;
       resetPositions();ballHolder=undefined;lastPass=null;lastPossession=undefined;
       homeStats.uppkast.antal++;
       awayStats.uppkast.antal++;
