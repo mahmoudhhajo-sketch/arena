@@ -1,3 +1,5 @@
+import {venueCatalog} from '../constants/venues';
+import {validateVenueEdit,refreshVenueEdits} from './venueEditing';
 import {lexiconEntry} from '../constants/lexicon';
 import {parseLexiconText} from '../constants/lexiconEditing';
 import {latestActivity,rememberActivity} from './userActivity';
@@ -27,7 +29,7 @@ export function registerAdministration(app:Express){
   const auctions=[...(await records('auction')).map(a=>({...a,kind:'auction',name:ps.find(p=>p.id===a.playerId)?.name||'Spelare #'+a.playerId})),...(await records('artifact-auction')).map(a=>({...a,kind:'artifact-auction',name:ARTIFACTS.find(i=>i.id===a.artifactId)?.name||a.artifactId}))];
   const loginStats=accounts.map(a=>{const events=loginEvents.filter(e=>e.userId===a.userId).sort((x,y)=>String(y.date).localeCompare(String(x.date))),online=sessions.some(s=>s.userId===a.userId&&!s.guest&&s.expires>now&&Number(s.lastSeen||0)>=now-5*60000);return {userId:a.userId,name:a.name,managerName:a.managerName||a.name,clubName:teams.find(c=>c.userId===a.userId)?.name||'Inget lag',lastSeen:latestActivity(a.userId,sessions,loginEvents,activity),lastLogin:events[0]?.date||null,total:events.length,online};}).sort((a,b)=>Number(b.online)-Number(a.online)||(b.lastSeen||0)-(a.lastSeen||0));
   const today=new Date(now);today.setHours(0,0,0,0);const week=now-7*86400000;
-  res.json({clubs:teams.map(c=>({id:c.id,name:c.name,shortName:c.shortName,race:c.race,hometown:c.hometown,ownerName:c.ownerName,isBot:c.isBot,gold:c.gold,division:c.division})),accounts:accounts.map(a=>({userId:a.userId,name:a.name,managerName:a.managerName||a.name,clubName:teams.find(c=>c.userId===a.userId)?.name,admin:roles.some(r=>r.userId===a.userId&&r.enabled),banned:bans.find(b=>b.userId===a.userId)?.banned||false})),loginStats,loginSummary:{online:loginStats.filter(x=>x.online).length,today:loginEvents.filter(e=>+new Date(e.date)>=+today).length,week:loginEvents.filter(e=>+new Date(e.date)>=week).length,total:loginEvents.length},forum:(await records('forum')).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,500),chat:await db.select().from(shoutboxMessages).orderBy(desc(shoutboxMessages.createdAt)).limit(100),auctions:auctions.filter(a=>!a.closed).map(a=>({...a,sellerName:teams.find(c=>c.id===a.sellerId)?.name||'Kejsaren',bidderName:teams.find(c=>c.id===a.bidderId)?.name||'Inget bud'})),content:await records('content-page'),contentVersions:(await records('content-version')).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,100),audit:(await records('admin-audit')).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,100)});
+  res.json({venues:venueCatalog(teams),siteTexts:await records('site-text'),clubs:teams.map(c=>({id:c.id,name:c.name,shortName:c.shortName,race:c.race,hometown:c.hometown,ownerName:c.ownerName,isBot:c.isBot,gold:c.gold,division:c.division})),accounts:accounts.map(a=>({userId:a.userId,name:a.name,managerName:a.managerName||a.name,clubName:teams.find(c=>c.userId===a.userId)?.name,admin:roles.some(r=>r.userId===a.userId&&r.enabled),banned:bans.find(b=>b.userId===a.userId)?.banned||false})),loginStats,loginSummary:{online:loginStats.filter(x=>x.online).length,today:loginEvents.filter(e=>+new Date(e.date)>=+today).length,week:loginEvents.filter(e=>+new Date(e.date)>=week).length,total:loginEvents.length},forum:(await records('forum')).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,500),chat:await db.select().from(shoutboxMessages).orderBy(desc(shoutboxMessages.createdAt)).limit(100),auctions:auctions.filter(a=>!a.closed).map(a=>({...a,sellerName:teams.find(c=>c.id===a.sellerId)?.name||'Kejsaren',bidderName:teams.find(c=>c.id===a.bidderId)?.name||'Inget bud'})),content:await records('content-page'),contentVersions:(await records('content-version')).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,100),audit:(await records('admin-audit')).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,100)});
  }catch{res.status(500).json({error:'Administrationen kunde inte hämtas.'})}});
  app.post('/api/administration/action',async(req:any,res)=>{try{
   const reason=boundedText(req.body.reason,5,500),requestId=String(req.body.requestId||'');
@@ -38,7 +40,12 @@ export function registerAdministration(app:Express){
    if(!(await record('admin-role-'+req.arenaUser.userId,tx))?.enabled||(await record('moderation-account-'+req.arenaUser.userId,tx))?.banned)throw Error('Administratörsbehörighet saknas.');
    const auditId='admin-audit-'+requestId,existing=await record(auditId,tx);if(existing){if(existing.actor!==req.arenaUser.userId)throw Error('Åtgärds-ID används redan.');return {success:true,repeated:true};}
    const {action,target}=req.body;let before:any,after:any;
-   if(action==='news-publish'){
+   if(action==='venue-save'){
+    const teams=await tx.select().from(clubs),venue=venueCatalog(teams).find(v=>v.id===String(target));if(!venue)throw Error('Arenan saknas.');
+    const values=validateVenueEdit(req.body.values);before=venue;after={...values,venueId:venue.id};
+    if(venue.id.startsWith('club-')){const clubId=venue.id.slice(5);const [owner]=await tx.select().from(clubs).where(eq(clubs.id,clubId)).for('update');if(!owner?.arena)throw Error('Arenan saknas.');if(values.hometown!==owner.hometown)throw Error('Klubbens arena måste ligga i lagets hemort.');await tx.update(clubs).set({arena:{...owner.arena,...values,typeDescription:owner.arena.typeDescription,landscape:owner.arena.landscape,loreDescription:values.typeDescription,loreLandscape:values.landscape,bookingPrice:undefined,rentalPrice:values.bookingPrice} as any}).where(eq(clubs.id,clubId));}
+    else await put('venue-edit','venue-edit-'+venue.id,after,tx);
+   }else if(action==='news-publish'){
     const title=boundedText(req.body.title,3,160),body=boundedText(req.body.body,10,20000);const [world]=await tx.select().from(worldState);
     after={title,body:body.split(/\n\s*\n/),sender:'Spelledningen',season:world.season,date:new Date().toISOString(),authorId:req.arenaUser.userId};
     await put('official-news','official-admin-'+requestId,after,tx);
@@ -121,6 +128,6 @@ export function registerAdministration(app:Express){
     for(const clubId of new Set([a.sellerId,a.bidderId].filter(Boolean)))await teamNews(tx,String(clubId),requestId,'Spelledningen har ändrat en auktion',reason,a.playerId?{kind:'player',id:a.playerId}:undefined);
    }else throw Error('Okänd administrationsåtgärd.');
    await put('admin-audit',auditId,{actor:req.arenaUser.userId,actorName:req.arenaUser.name,action,target,reason,before,after,date:new Date().toISOString()},tx);return {success:true};
-  });res.json(result);
+  });if(req.body.action==='venue-save')await refreshVenueEdits();res.json(result);
  }catch(e:any){res.status(400).json({error:e.message})}});
 }
