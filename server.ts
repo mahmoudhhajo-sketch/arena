@@ -1,3 +1,4 @@
+import {refreshVenueEdits} from './src/server/venueEditing';
 import {initializeSchedule106} from './src/server/schedule106';
 import {initializeRevision105} from './src/server/revision105';
 import {initializeAtlasRelease} from './src/server/atlasRelease';
@@ -890,6 +891,8 @@ async function startServer() {
   await initializeRevision8();await initializeUnreservedBids();await initializeMatchMerit();await initializeRevision13();await initializeRevision14();await initializeRevision15();await initializeRevision16();await initializeRevision17();await initializeRevision18();await initializeRevision19();await initializeRevision20();await initializeRevision21();await initializeRevision22();await initializeRevision23();await initializeRevision24();await initializeRevision25();await initializeRevision26();await initializeRevision27();await initializeRevision28();await initializeRevision29();await initializeRevision30();await initializeRevision31();await initializeRevision32();await initializeRevision34();await initializeRevision35();await initializeRevision36();await initializeRevision37();await initializeRevision38();await initializeRevision39();await initializeAtlasRelease();await initializeRevision105();await initializeSchedule106();
 
   });
+  await refreshVenueEdits();
+  const venueEditTimer=setInterval(()=>void refreshVenueEdits().catch(e=>console.error('Venue edits:',e)),15000);venueEditTimer.unref();
   await tickWorld();
   await backupDatabase();
 

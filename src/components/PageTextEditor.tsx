@@ -5,7 +5,7 @@ type Edit={key:string;body:string;title?:string;manual?:boolean;onSaved?:()=>voi
 const Context=createContext({admin:false,editing:false,values:{} as Record<string,string>,open:(_e:Edit)=>{}});
 export function PageTextProvider({admin,children}:{admin:boolean;children:React.ReactNode}){
  const [editing,setEditing]=useState(false),[values,setValues]=useState<Record<string,string>>({}),[edit,setEdit]=useState<Edit|null>(null),[body,setBody]=useState(''),[title,setTitle]=useState(''),[status,setStatus]=useState(''),[busy,setBusy]=useState(false);const dialog=useRef<HTMLDialogElement>(null);
- const load=()=>api('/site-texts').then(setValues).catch(()=>{});useEffect(()=>{load()},[]);
+ const load=()=>api('/site-texts').then(setValues).catch(()=>{});useEffect(()=>{load();const refresh=()=>void load();window.addEventListener('site-texts-updated',refresh);return()=>window.removeEventListener('site-texts-updated',refresh)},[]);
  useEffect(()=>{if(edit&&!dialog.current?.open)dialog.current?.showModal();else if(!edit&&dialog.current?.open)dialog.current.close()},[edit]);
  const open=(e:Edit)=>{if(!admin)return;setEdit(e);setBody(e.body);setTitle(e.title||'');setStatus('')};
  const save=async(reset=false)=>{if(!edit||busy)return;setBusy(true);try{await api('/administration/action',{action:edit.manual?(reset?'content-reset':'content-save'):(reset?'site-text-reset':'site-text-save'),target:edit.key,body,title,requestId:crypto.randomUUID(),reason:'Textändring direkt på sidan'});await load();edit.onSaved?.();setEdit(null);setStatus('Texten är sparad.')}catch(e:any){setStatus(e.message)}finally{setBusy(false)}};
