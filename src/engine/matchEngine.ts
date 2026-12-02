@@ -267,7 +267,7 @@ export function simulateMatch(
 
 
     return {
-      engineVersion:36,id: `match-${seed}`,
+      engineVersion:39,id: `match-${seed}`,
       date: new Date().toISOString().replace('T', ' ').substring(0, 19),
       division: homeClub.division || 'Kejsarserien',
       arenaName: homeClub.arena?.name || 'Mintrion',
@@ -532,7 +532,10 @@ export function simulateMatch(
       const formationRow=decisionHolder.slotKey==='goal'?3:Number(decisionHolder.slotKey[0]);
       const formationCol=decisionHolder.slotKey==='goal'?1:Number(decisionHolder.slotKey[2]);
       const basketBias=tactics?.skytte==='Korg'?.62:tactics?.skytte==='Mål'?.38:isMidfield?.56:.44;
-      const wantsBasket = ballRow===1&&ballCol!==1&&!(weather as any).basketsBlocked && rng.next() < basketBias;
+      // Restore basket attempts throughout open play. Requiring the ball to be
+      // inside an outer midfield cell removed most attempts, even with basket tactics.
+      // Field position and formation still govern shootingChance and the nearer basket.
+      const wantsBasket = !(weather as any).basketsBlocked && rng.next() < basketBias;
       // Normal goals are chiefly finished by attackers. Backs instead take a
       // larger share of basket attempts, especially from their outer lanes.
       // Inner and outer attackers use the same factor for the large goal.
@@ -920,7 +923,7 @@ export function simulateMatch(
 
 
   const report:MatchReport = {
-    engineVersion:38,id: `match-${seed}`,
+    engineVersion:39,id: `match-${seed}`,
     date: new Date().toISOString().replace('T', ' ').substring(0, 19),
     division: homeClub.division || 'Kejsarserien',
     arenaName: homeClub.arena?.name || 'Mintrion',
