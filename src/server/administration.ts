@@ -60,14 +60,18 @@ export function registerAdministration(app:Express){
      before={gold:c.gold};after={gold:c.gold+amount};await tx.update(clubs).set(after).where(eq(clubs.id,c.id));await put('ledger',auditId,{clubId:c.id,amount,category:'Spelledningen: '+reason,date:new Date().toISOString()},tx);
     }else{
      const race=String(req.body.race||''),hometown=String(req.body.hometown||'');
-     if(!['human','elf','dwarf','orc'].includes(race)||!PLACES.some(p=>p.name===hometown&&p.race===race))throw Error('Välj en hemort som tillhör lagets nya ras.');
+     if(!['human','elf','dwarf','orc'].includes(race)||!PLACES.some(p=>p.name===hometown))throw Error('Välj en giltig ras och hemort.');
+     if(req.body.rebuildSquad!==true){
+      before={race:c.race,hometown:c.hometown};after={race,hometown,rebuildSquad:false};await tx.update(clubs).set({race,hometown}).where(eq(clubs.id,c.id));
+     }else{
      const former=await tx.select().from(players).where(eq(players.clubId,c.id)).for('update');
      await tx.update(players).set({clubId:null}).where(eq(players.clubId,c.id));
      const [currentWorld]=await tx.select().from(worldState);
      const rows=generateNewClubSquad(race as any,c.id,hometown,currentWorld?.season||1).map((p:any)=>{const {id,positionRatingsWithForm,positionRatingsWithoutForm,...row}=p;return {...row,clubId:c.id};});
      const squad=await tx.insert(players).values(rows).returning(),lineup=botLineup(squad);
      await tx.update(clubs).set({race,hometown,lineup}).where(eq(clubs.id,c.id));
-     before={race:c.race,hometown:c.hometown,squadSize:former.length};after={race,hometown,squadSize:squad.length,newPlayers:squad.map((p:any)=>p.name)};
+     before={race:c.race,hometown:c.hometown,squadSize:former.length};after={race,hometown,rebuildSquad:true,squadSize:squad.length,newPlayers:squad.map((p:any)=>p.name)};
+     }
     }
     await teamNews(tx,c.id,requestId,'Spelledningen har gjort en justering',reason);
    }else if(action==='account-ban'||action==='account-unban'){
