@@ -294,7 +294,7 @@ await db.transaction(async(tx:any)=>{
       await tx.update(players).set({artifacts:[...consumeFixtureSpells(original,f),...(currentArtifacts.get(p.id)||[]).filter((a:string)=>!original.includes(a))]}).where(eq(players.id,p.id));
      }
     }
-    for(const contract of (await records('mercenary-contract',tx)).filter(c=>[home.id,away.id].includes(c.clubId)&&!c.completed&&+new Date(c.hiredAt)<=+new Date(f.date))){await tx.update(players).set({clubId:null}).where(eq(players.id,contract.playerId));await put('mercenary-contract',contract.id,{...contract,completed:true},tx);}
+    // Friendlies never consume a mercenary's next competitive match.
     await put('friendly-report','friendly-report-'+f.id,{...report,magicFixtureVersion:2},tx);
     await put('friendly-fixture',f.id,{...f,played:true,homeScore:report.finalScore.home,awayScore:report.finalScore.away},tx);
     await tx.delete(gameRecords).where(eq(gameRecords.id,'live-'+f.id));
