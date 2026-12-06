@@ -471,7 +471,7 @@ Håll god ton och respektera andras privata uppgifter. De gemensamma reglerna fi
 Insatsen är 8 000 guld per omgång. Vinnaren tar potten; flera vinnare delar lika. En redan betald kupong kan ändras före spelstopp utan en ny insats.
 
 Tidigare omgångar visar resultat och vinnare. Topplistorna låter dig följa hur det gått under säsongen och totalt. Tänk på att insatsen är guld som annars kunde ha använts i klubben.`},
- {id:28,group:'Tävla och följ spelet',title:'Kejsarcupen',body:`Kejsarcupen är rikets utslagsturnering. Alla 400 lag deltar automatiskt från säsong 2. Varje söndag klockan 19 svensk tid spelas en omgång. Vinner du går du vidare; förlorar du är cupäventyret slut för den här säsongen. Serien fortsätter som vanligt på tisdagar och fredagar.
+ {id:28,group:'Tävla och följ spelet',title:'Kejsarcupen',body:`Kejsarcupen är rikets utslagsturnering. Alla 400 lag deltar automatiskt från säsong 2. Varje söndag klockan 19 svensk tid spelas en omgång. Vinner du går du vidare; förlorar du är cupäventyret slut för den här säsongen. Vid varje ny lottning paras managerstyrda lag med datorlag så långt datorlagen räcker. Först därefter kan managerstyrda lag lottas mot varandra. Motståndarna lottas inom dessa grupper. Serien fortsätter som vanligt på tisdagar och fredagar.
 
 ## Vägen till finalen
 Alla lag i division 3 och 18 lag i division 2 spelar kvalomgången. Övriga lag går direkt till omgång 2. Division 2:s användarlag prioriteras för direktplatserna, därefter avgör merit och vid lika merit lottning. Seedningen bestäms vid säsongsstart och ändras inte under cupen.
