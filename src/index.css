@@ -161,3 +161,19 @@ button:focus-visible,a:focus-visible{outline:2px solid #728654;outline-offset:3p
 .cup-result-short{display:none}@media(max-width:600px){.cup-result-full{display:none}.cup-result-short{display:inline;text-decoration:none}}
 
 .tips-table-scroll{overflow-x:auto}.tips-history .retro-table td:not(:first-child){text-align:center;white-space:nowrap}.tips-correct{color:#245a2c;font-weight:bold}.tips-wrong{color:#9c2828}.admin-catalog{display:grid;gap:12px}.admin-catalog textarea{width:100%;min-height:180px}.admin-catalog input,.admin-catalog select{max-width:100%}.admin-catalog .form-row{flex-wrap:wrap}
+
+/* Keep full qualitative attributes readable on narrow player and lineup views. */
+@media(max-width:600px){
+ .player-sheet-columns{grid-template-columns:minmax(0,1fr);gap:16px}
+ .player-sheet-columns>*{min-width:0;max-width:100%}
+ .player-sheet .player-attributes{width:100%;table-layout:fixed;font-size:12px}
+ .player-sheet .player-attributes th,.player-sheet .player-attributes td{padding:7px 6px;white-space:normal;overflow-wrap:anywhere}
+ .player-sheet .player-attributes th:first-child{width:46%}
+ .player-sheet .attribute-rule{min-width:0;width:100%;margin-top:5px;height:4px}
+ .player-sheet .attribute-rule i{height:4px}
+ .formation-preview>.retro-table{width:100%;flex:1 0 100%;table-layout:fixed;font-size:12px}
+ .formation-preview>.retro-table th{width:46%;white-space:normal}
+ .formation-preview>.retro-table td,.formation-preview>.retro-table th{padding:6px 4px;overflow-wrap:anywhere}
+ .formation-preview .meter{display:flex;width:100%;min-width:0;font-size:12px;white-space:normal}
+ .formation-preview .meter-track{width:100%;margin-top:4px}
+}

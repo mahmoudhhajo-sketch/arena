@@ -76,10 +76,10 @@ export const positionTrainingWeights:Record<TrainableAttribute,Record<string,num
  malvakt:{goal:1,'1-0':.5,'1-2':.5},
  tuffhet:{...trainingSlotWeights.tuffhet,'1-0':.5,'1-1':.5,'1-2':.5}
 };
-export function trainingPotential(playerId:number,lastExistingId:number){
+export function trainingPotential(playerId:number,lastExistingId:number,nineLevelStart=Number.MAX_SAFE_INTEGER){
  if(playerId<=lastExistingId)return 1;
  let x=Math.imul(playerId^0x51f15e,0x45d9f3b);x=Math.imul(x^(x>>>16),0x45d9f3b);x=(x^(x>>>16))>>>0;
- return .9+(x%2001)/10000;
+ return playerId>nineLevelStart?(.85+(x%9)*.0375):.9+(x%2001)/10000;
 }
 export function weeklyPositionTraining(attributes:PlayerAttributes,allocation:Record<TrainableAttribute,number>,appearances:Array<{date:string;slots:string[];competition?:string}>,after:number,before:number,carry:TrainingRemainders={},gainScale=TRAINING_GAIN_SCALE){
  const modern=after>=Date.parse('2026-11-10T00:00:00Z');

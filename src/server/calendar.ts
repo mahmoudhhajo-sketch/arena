@@ -47,7 +47,7 @@ export async function advanceCalendar(until:Date){
     if(sunday&&c&&!p.isMercenary){
      const dates=(participation.get(p.id)?.dates||[]).filter((d:string)=>+new Date(d)>weekStart&&+new Date(d)<=+at);
      const appearances=participation.get(p.id)?.appearances||[];
-     const trained=weeklyPositionTraining(p.attributes,c.trainingPoints,appearances,+at,weekStart,trainingCarry.get(p.id)||{},arenaTrainingFactor(c.arena)*trainingScaleAt(at)*(magicPotentials.get(p.id)??trainingPotential(p.id,potentialStart?.lastExistingId??Number.MAX_SAFE_INTEGER)));
+     const trained=weeklyPositionTraining(p.attributes,c.trainingPoints,appearances,+at,weekStart,trainingCarry.get(p.id)||{},arenaTrainingFactor(c.arena)*trainingScaleAt(at)*(magicPotentials.get(p.id)??trainingPotential(p.id,potentialStart?.lastExistingId??Number.MAX_SAFE_INTEGER,potentialStart?.nineLevelStart??Number.MAX_SAFE_INTEGER)));
      update.attributes=trained.attributes;
      await put('training-remainder','training-remainder-'+p.id,{playerId:p.id,remainders:trained.remainders},tx);
      if(p.artifacts?.includes('seven-mile-boots')&&c.trainingPoints.kondition===0)update.attributes.kondition=p.attributes.kondition;

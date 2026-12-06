@@ -1,5 +1,6 @@
 import {randomUUID} from 'node:crypto';
 import {ARTIFACTS} from '../constants/market';
+import {potentialDescription} from '../engine/trainingPotential';
 import {trainingPotential} from '../engine/calendar';
 import {weeklyMagicThresholds} from './magicPrices';
 import {earnedMagicLevel,regenerateMana} from '../engine/magicEconomy';
@@ -16,7 +17,7 @@ export function registerMagic(app:Express){
  const antimagicUsed=!!await record('antimagic-used-'+club.id+'-'+world.season,tx);
  const usedSpells=(await records('season-spell',tx)).filter(s=>s.clubId===club.id&&s.season===world.season).map(s=>s.spellId||'antimagic');
  const potentials=new Map((await records('training-potential',tx)).map(s=>[s.playerId,s.value]));const revealed=new Set((await records('potential-revealed',tx)).filter(s=>s.clubId===club.id).map(s=>s.playerId));const potentialStart=await record('training-potential-start',tx);
- const prepared=(await records('match-weather',tx)).filter(s=>s.clubId===club.id).map(s=>({fixtureId:s.fixtureId,spellId:s.spellId}));return {prepared,usedSpells,mana:state.mana,antimagicUsed,level,thresholds,premiumWeeks,staff,spells:SPELLS.filter(s=>spellAvailableToRace(s,club.race,staff)),players:squad.filter((p:any)=>!p.isDeceased).map((p:any)=>({id:p.id,name:p.name,shirtNumber:p.shirtNumber,race:p.race,dragonBlood:hasDragonBlood(p.artifacts),potential:revealed.has(p.id)?potentials.get(p.id)??trainingPotential(p.id,potentialStart?.lastExistingId??Number.MAX_SAFE_INTEGER):null,effects:activeSpells(p.artifacts as string[]).map(s=>s.name)}))};
+ const prepared=(await records('match-weather',tx)).filter(s=>s.clubId===club.id).map(s=>({fixtureId:s.fixtureId,spellId:s.spellId}));return {prepared,usedSpells,mana:state.mana,antimagicUsed,level,thresholds,premiumWeeks,staff,spells:SPELLS.filter(s=>spellAvailableToRace(s,club.race,staff)),players:squad.filter((p:any)=>!p.isDeceased).map((p:any)=>({id:p.id,name:p.name,shirtNumber:p.shirtNumber,race:p.race,dragonBlood:hasDragonBlood(p.artifacts),potential:revealed.has(p.id)?potentials.get(p.id)??trainingPotential(p.id,potentialStart?.lastExistingId??Number.MAX_SAFE_INTEGER,potentialStart?.nineLevelStart??Number.MAX_SAFE_INTEGER):null,effects:activeSpells(p.artifacts as string[]).map(s=>s.name)}))};
  }));
  route('post','/api/magic-cast/:clubId',async req=>db.transaction(async(tx:any)=>{
   const [club]=await tx.select().from(clubs).where(eq(clubs.id,req.params.clubId)).for('update');
@@ -50,11 +51,11 @@ export function registerMagic(app:Express){
     if(!p||p.clubId!==club.id||p.isDeceased||p.isMercenary)throw Error('Välj en egen levande spelare.');
     if(spell.targetRace&&p.race!==spell.targetRace)throw Error('Besvärjelsen kräver en spelare av rätt ras.');
     if(spell.instant){
-     const start=await record('training-potential-start',tx),base=trainingPotential(p.id,start?.lastExistingId??Number.MAX_SAFE_INTEGER),saved=await record('training-potential-'+p.id,tx),potential=saved?.value??base;
+     const start=await record('training-potential-start',tx),base=trainingPotential(p.id,start?.lastExistingId??Number.MAX_SAFE_INTEGER,start?.nineLevelStart??Number.MAX_SAFE_INTEGER),saved=await record('training-potential-'+p.id,tx),potential=saved?.value??base;
      if(spell.instant==='heal'){if(p.currentInjury<=0)throw Error('Spelaren är inte skadad.');await tx.update(players).set({currentInjury:Math.max(0,p.currentInjury-1)}).where(eq(players.id,p.id));message=p.name+' har läkt ett aktuellt skadekors.';}
      if(spell.instant==='repair'){if(p.totalInjury<=0)throw Error('Spelaren har inget bestående slitage.');await tx.update(players).set({totalInjury:Math.max(0,Math.round((p.totalInjury-.2)*1000)/1000)}).where(eq(players.id,p.id));message=p.name+' känner att det gamla slitaget lindras.';}
-     if(spell.instant==='potential'){await put('training-potential','training-potential-'+p.id,{playerId:p.id,value:Math.round(potential*1.1*1000000)/1000000},tx);message=p.name+' har förbättrat sin träningspotential.';}
-     if(spell.instant==='reveal'){await put('potential-revealed','potential-revealed-'+club.id+'-'+p.id,{clubId:club.id,playerId:p.id},tx);message=p.name+': träningspotential '+Math.round(potential*100)+' % av normal.';}
+     if(spell.instant==='potential'){await put('training-potential','training-potential-'+p.id,{playerId:p.id,value:Math.round(potential*1.05*1000000)/1000000},tx);message=p.name+' har förbättrat sin träningspotential.';}
+     if(spell.instant==='reveal'){await put('potential-revealed','potential-revealed-'+club.id+'-'+p.id,{clubId:club.id,playerId:p.id},tx);message=p.name+': '+potentialDescription(potential);}
     }else{
      if(activeSpells(p.artifacts as string[]).some(s=>s.id===spell.id))throw Error('Besvärjelsen finns redan på spelaren.');
      if(spell.id==='aura'&&hasDragonBlood(p.artifacts as string[]))throw Error('Aura kan inte kombineras med drakblod.');

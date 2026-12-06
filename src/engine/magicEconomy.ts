@@ -6,17 +6,19 @@ export function earnedMagicLevel(budget:number,thresholds:{level2:number;level3:
 export function manaPlan(budget:number,level:number,reference:number,now=Date.now()){
  const ratio=Math.max(0,budget)/Math.max(1,reference);
  const dailyGain=level<=0||budget<=0?0:Math.round(Math.min(24,[0,6,9,12][level]*Math.min(2,ratio))*10)/10;
- return {dailyGain:dailyGain*(now>=MANA_GROWTH_CHANGE_AT?.5:1)};
+ return {dailyGain:dailyGain*manaGrowthFactor(now)};
 }
 
 // Existing balances and income earned before this instant are preserved.
 export const MANA_GROWTH_CHANGE_AT=Date.parse('2026-11-25T16:52:22.947Z');
+export const MANA_GROWTH_120_AT=Date.parse('2026-12-06T04:04:21.550Z');
+export const manaGrowthFactor=(at:number)=>at>=MANA_GROWTH_120_AT?.75:at>=MANA_GROWTH_CHANGE_AT?.5:1;
 export function accrueMana(state:any,now=Date.now()){
  const previous=state?.version===2?state:null;
  const at=Math.max(now,Number(previous?.at||0));
- const baseGain=Number(previous?.dailyGain||0)/(previous?.growthRevision===94&&Number(previous.at)>=MANA_GROWTH_CHANGE_AT?.5:1);
- const income=previous?dailyUpdates(new Date(previous.at),new Date(at)).reduce((sum,date)=>sum+baseGain*(+date>=MANA_GROWTH_CHANGE_AT?.5:1),0):0;
- return {...state,mana:Math.max(0,Number(state?.mana||0))+income,at,dailyGain:baseGain*(at>=MANA_GROWTH_CHANGE_AT?.5:1),version:2,growthRevision:94};
+ const baseGain=Number(previous?.dailyGain||0)/(previous?.growthRevision===120?manaGrowthFactor(Number(previous.at)):previous?.growthRevision===94&&Number(previous.at)>=MANA_GROWTH_CHANGE_AT?.5:1);
+ const income=previous?dailyUpdates(new Date(previous.at),new Date(at)).reduce((sum,date)=>sum+baseGain*manaGrowthFactor(+date),0):0;
+ return {...state,mana:Math.max(0,Number(state?.mana||0))+income,at,dailyGain:baseGain*manaGrowthFactor(at),version:2,growthRevision:120};
 }
 
 export function regenerateMana(state:any,budget:number,level:number,reference:number,now=Date.now()){
