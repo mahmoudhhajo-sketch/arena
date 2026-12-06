@@ -234,7 +234,7 @@ Speluppfattning tränas främst centralt, lite på kanterna och en liten del i m
 
 Aggressivitet kan inte tränas. En reserv som aldrig kommer in räknas inte som om han hade spelat. Specialfallet WO före avkast beskrivs under matchreglerna.
 
-Varje ytterligare plupp ger mindre extra träning än den föregående. Målvakt och skott utvecklas långsammare än vanliga egenskaper; tuffhet tar längst tid. Nytillkomna spelare har dessutom en dold, individuell träningspotential som kan ge mindre skillnader i utvecklingstakten.
+Varje ytterligare plupp ger mindre extra träning än den föregående. Målvakt och skott utvecklas långsammare än vanliga egenskaper; tuffhet tar längst tid. Spelare har en dold, individuell träningspotential. Den har nio nivåer, från en spelare som knappast utvecklas mer till en världstalang utan dess like. Mittnivån är normal utveckling. Potentialen är medfödd och ändras inte med åldern; särskild magi kan förbättra den. Scoutade talanger har oftare lovande potential, medan nya marknadsspelare och starttrupper kan ha alla nivåer. Potentialen avgör utvecklingstakten, inte hur bra spelaren redan är.
 
 ## Varför syns inte alltid en höjning?
 Utveckling sker även mellan ordnivåerna. En spelare kan förbättras utan att exempelvis Duktig ännu blir Utmärkt. Ju högre den underliggande egenskapen är, desto svårare blir nästa steg. Artefakternas bonusar gör inte själva grundegenskapen svårare att träna.
@@ -294,7 +294,7 @@ Fribrytaren är dold för andra lag före matchen, men presenteras när matchen 
 En fribrytare av en främmande ras kan påverka moralen på samma sätt som en ny permanent spelare. Talanger från scouten är undantagna och sänker inte moralen. Den etablerade majoritetsrasen och klubbens huvudras behandlas enligt reglerna i kapitlet Din klubb och laganda.
 
 En stark förstärkning kan göra stor skillnad, men behöver fortfarande en fungerande omgivning. Jämför hyran med vad klubben har råd att betala för en enda match.`},
- {id:15,group:'Utveckla truppen',title:'Talangscouten och resorna',body:`Talangscouten söker nya spelare i Mambennas städer och byar. Anställ honom och välj vart han ska resa. På scoutsidan ser du ortens folk, talangpotential och beräknad ankomst.
+ {id:15,group:'Utveckla truppen',title:'Talangscouten och resorna',body:`Talangscouten söker nya spelare i Mambennas städer och byar. Anställ honom och välj vart han ska resa. Du kan säga upp scouten på scoutsidan. Då upphör veckolönen, resan avbryts och en ännu inte värvad talang lämnas kvar. På scoutsidan ser du ortens folk, talangpotential och beräknad ankomst.
 
 ## Resa och leta
 Resor tar tid. När scouten hittar en talang kan du granska spelaren innan du väljer att värva eller avstå. Att avstå minskar inte ortens talangpotential.
@@ -334,7 +334,7 @@ Kejsarseriens vinnare får ett Manakluster, det enda sättet att skapa ett nytt 
 
 ## Alla artefakter
 Nedan ser du föremålens verkan. Samma budprinciper som på spelarmarknaden gäller även här.`},
- {id:14,group:'Magi och föremål',title:'Magi och mana',body:`Mana är kraften som behövs för att kasta besvärjelser. Öka träningspotential förbättrar spelarens nuvarande potential med 10 %. Osaliga andar ger arenans skräck +1 mot motståndarna under den valda matchen. Aura skyddar mot alla nya skador och matchslitage under hela matchen, inte bara det första skadetillfället. Den läker inte gamla skador. Ett blått öga vid spelarens artefakter visar Aura; symbolen syns bara för det egna laget. Aura gäller två spelade seriematcher och kan inte kombineras med drakblod. Den verkar även i vänskaps- och cupmatcher däremellan, utan att de förbrukar någon av seriematcherna. Den valda startmatchen avgör när besvärjelsen börjar verka. Maginivån bestämmer vilka besvärjelser klubben kan använda. Du börjar utan mana på nivå noll och bygger upp verksamheten genom din satsning på magi.
+ {id:14,group:'Magi och föremål',title:'Magi och mana',body:`Mana är kraften som behövs för att kasta besvärjelser. Öka träningspotential förbättrar spelarens nuvarande potential med 5 %. Osaliga andar ger arenans skräck +1 mot motståndarna under den valda matchen. Aura skyddar mot alla nya skador och matchslitage under hela matchen, inte bara det första skadetillfället. Den läker inte gamla skador. Ett blått öga vid spelarens artefakter visar Aura; symbolen syns bara för det egna laget. Aura gäller två spelade seriematcher och kan inte kombineras med drakblod. Den verkar även i vänskaps- och cupmatcher däremellan, utan att de förbrukar någon av seriematcherna. Den valda startmatchen avgör när besvärjelsen börjar verka. Maginivån bestämmer vilka besvärjelser klubben kan använda. Du börjar utan mana på nivå noll och bygger upp verksamheten genom din satsning på magi.
 
 ## Bygg upp magin
 Din satsning jämförs med andra managerstyrda lag. Nivågränserna uppdateras varje söndag. De högre kunskaperna kräver också uthållighet över tid. Mana tillkommer dagligen och kan sparas utan övre gräns.
@@ -350,7 +350,9 @@ Magi påverkar matchen även när bonusen inte visas som en ändrad grundegenska
 Människornas magiker kallas Präst, dvärgarnas Smed, alvernas Druid och orchernas Shaman. Raserna har olika besvärjelser. Alla har tillgång till Antimagi på hög nivå, men den kan användas bara en gång per säsong. Sae Isums stav kan öppna andra traditioner; nivå och mana behövs fortfarande.
 
 Kombinera magin med din matchplan. Den är ett stöd till laget, inte en garanti för seger.`},
- {id:18,group:'Driv klubben',title:'Arenor och publik',body:`## Boka en hemmamatch
+ {id:18,group:'Driv klubben',title:'Arenor och publik',body:`Klicka på ett arenanamn för att se kommande bokningar och sparade spelade matcher. På din egen arenasida ser du även drift, tillval och uthyrningsintäkter. Uthyrningspriset ändrar du där; det gäller nya bokningar.
+
+## Boka en hemmamatch
 Hemmalaget väljer arena och biljettpris på matchsidan. Bokningspriset visas när du väljer arena. En egen arena används som grundval för hemmamatcher, men du kan också hyra någon annans. Bortalaget bestämmer inte arena eller inträde.
 
 ## Vad lockar publik?

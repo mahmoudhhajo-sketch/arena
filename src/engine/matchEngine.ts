@@ -105,7 +105,7 @@ export function simulateMatch(
   awayPlayers: Player[],
   seed = Date.now(),
   underlag: PitchUnderlag = 'Gräs',
-  weatherInput?: { temp: number; condition: string; wind: number; cloudiness?:number; precipitation?:number; cup?:boolean;neutral?:boolean;attendanceClub?:any;basketsBlocked?:boolean;chainsBlocked?:boolean;spells?:string[];preparedMagic?:PreparedMagic[] },
+  weatherInput?: { temp: number; condition: string; wind: number; cloudiness?:number; precipitation?:number; cup?:boolean;neutral?:boolean;attendanceClub?:any;basketsBlocked?:boolean;chainsBlocked?:boolean;spells?:string[];magicCasters?:PreparedMagic[];preparedMagic?:PreparedMagic[] },
   crowdEffects:{portSurcharge:number;fanFactor:number}={portSurcharge:0,fanFactor:1},
   fixtureAdjustment?: {losingSide: "home"|"away";stopMinute:number}
 ): MatchReport {
@@ -245,10 +245,10 @@ export function simulateMatch(
   const awayInjuries: Array<{ playerName: string; severity: number; playerId?: number }> = [];
 
   for(const [side,club,ps] of [['home',homeClub,homePlayers],['away',awayClub,awayPlayers]] as const)for(const p of ps.filter(p=>p.isMercenary&&!p.isDeceased))events.push({id:'mercenary-'+side+'-'+p.id,period:0,minute:0,type:'PREMATCH',teamSide:side,playerId:p.id,playerName:p.name,text:club.name+' låter täckelset falla: '+p.name+' har hyrts in som fribrytare för kvällens drabbning.',important:true} as any);
-  for(const [side,ps] of [['home',homePlayers],['away',awayPlayers]] as const)for(const p of ps.filter(p=>!p.isDeceased))for(const spell of activeSpells(p.artifacts))events.push({id:'magic-'+side+'-'+p.id+'-'+spell.id,period:0,minute:0,type:'PREMATCH',teamSide:side,playerId:p.id,playerName:p.name,text:spellCommentary(spell,p.name),important:true} as any);
+  for(const [side,ps] of [['home',homePlayers],['away',awayPlayers]] as const)for(const p of ps.filter(p=>!p.isDeceased))for(const spell of activeSpells(p.artifacts))events.push({id:'magic-'+side+'-'+p.id+'-'+spell.id,period:0,minute:0,type:'PREMATCH',teamSide:(weatherInput?.magicCasters||weatherInput?.preparedMagic||[]).find(c=>c.spellId===spell.id)?.clubId===homeClub.id?'home':(weatherInput?.magicCasters||weatherInput?.preparedMagic||[]).find(c=>c.spellId===spell.id)?.clubId===awayClub.id?'away':side,playerId:p.id,playerName:p.name,text:spellCommentary(spell,p.name),important:true} as any);
   for(const [side,squad] of [['home',homeSquad],['away',awaySquad]] as const){const eligible=new Set([...squad.active.map(p=>p.player.id),...Array.from(squad.reservesBySlot.values()).flat().map(p=>p.id)]);for(const p of (side==='home'?homePlayers:awayPlayers).filter(p=>eligible.has(p.id)))if(p.artifacts.some(a=>a.startsWith('effect:dragon-blood:')&&Number(a.split(':')[2])>Date.now()))events.push({id:'dragon-'+p.id,period:0,minute:0,type:'PREMATCH',teamSide:side,playerId:p.id,playerName:p.name,text:p.name+' bär ännu drakblodets hetta i ådrorna. Brygdens kraft följer spelaren in i matchen.',important:true} as any);}
   events.push(...appliedMagic.notices);
-  for(const id of weatherInput?.spells||[])events.push({id:'magic-arena-'+id,period:0,minute:0,type:'PREMATCH',teamSide:'neutral',text:spellCommentary(spellById(id)||{id,name:id,description:''}),important:true} as any);
+  for(const [index,cast] of (weatherInput?.magicCasters||weatherInput?.preparedMagic||[]).entries()){if(!(weatherInput?.spells||[]).includes(cast.spellId))continue;const side=cast.clubId===homeClub.id?'home':cast.clubId===awayClub.id?'away':null;if(!side)continue;events.push({id:'magic-arena-'+cast.spellId+'-'+index,period:0,minute:0,type:'PREMATCH',teamSide:side,text:spellCommentary(spellById(cast.spellId)||{id:cast.spellId,name:cast.spellId,description:''}),important:true} as any);}
   if(crowdEffects.portSurcharge>0)events.push({id:'imperial-gates',period:0,minute:0,type:'PREMATCH',teamSide:'neutral',text:'Kejsarens män väntar vid arenans portar. Deras extra avgift får en del av supportrarna att vända hem innan avkast.',important:true} as any);
   // Check walkover condition (Section 12 & 53)
   if (homeSquad.walkover || awaySquad.walkover) {
@@ -268,7 +268,7 @@ export function simulateMatch(
 
 
     return {
-      engineVersion:39,id: `match-${seed}`,
+      engineVersion:40,id: `match-${seed}`,
       date: new Date().toISOString().replace('T', ' ').substring(0, 19),
       division: homeClub.division || 'Kejsarserien',
       arenaName: homeClub.arena?.name || 'Mintrion',
@@ -330,7 +330,6 @@ export function simulateMatch(
   for (let period = 1; period <= (weatherInput?.cup?6:5); period++) {
     if(period===6){const raw=periodScores.reduce((n,p)=>n+p.homeRawPoints-p.awayRawPoints,0);if(totalHomeMatchPoints!==totalAwayMatchPoints||raw!==0)break;events.push({id:'cup-extra',period:6,minute:75,type:'PREMATCH',teamSide:'neutral',text:'Lika i perioder och lika i poäng. Kejsarcupen avgörs i en extra period på femton minuter.',important:true} as any);}
     activePeriod=period;
-    if(period===5&&moraleWinner)events.push({id:'morale-final',period,minute:60,type:'ATMOSPHERE',teamSide:moraleWinner,text:(moraleWinner==='home'?homeClub:awayClub).name+' samlas under sitt baner. Den starkare lagandan ger spelarna mod och extra ork inför den sista perioden.',important:true} as any);
     if(period===5){
       for(const [side,squad,club,players] of [['home',homeSquad,homeClub,homePlayers],['away',awaySquad,awayClub,awayPlayers]] as const){
         for(const outgoing of [...squad.active]){
@@ -576,7 +575,6 @@ export function simulateMatch(
         if (wantsBasket) {
           // Basket shot (Korgskott)
           attackStats.korgskott.antal++;
-          defendStats.korgraddningar.antal++;
           const shooter = attackSquad.active.find(p=>p.player.id===ballHolder)||choose(attackSquad.active,ballRow,ballCol);
           // Sidokorgen väljs efter läget på planen. Vem som för tillfället äger
           // korgarna påverkar varken spelarens skottbeslut eller valet av sida.
@@ -593,8 +591,10 @@ export function simulateMatch(
           const shotSkill = ((weather as any).lowBaskets&&shooter.player.race==='dwarf'?2:0)+skill(shooter,'skott') * .7 - weather.wind*.08 + skill(shooter,'snabbhet') * 0.3 + rng.next() * 5;
           const saveSkill = ((basketDefenders.length?cellStrength(basketDefenders.map(basketRating)):basketRating(defender)) + rng.next() * 5)/(1+basketReach*.45);
 
-          inc(shooter,'korgskott');inc(defender,'korgraddningar');effort(shooter,.012);
+          inc(shooter,'korgskott');effort(shooter,.012);
+          const previousSaveWeight=individualStats[defender.player.id].stats.korgraddningar.viktat;
           if (weighted(shooter,'korgskott',Math.max(.1,shotSkill+support(attackSquad.active,shooter,'speluppfattning')-pressure(defendSquad.active,ballRow,ballCol)*.2),saveSkill*.55+.7+(activeSpells(defender.player.artifacts).some(s=>s.matchEffect==='baskets')?80:0),defender,'korgraddningar')) {
+            inc(defender,'korgraddningar');defendStats.korgraddningar.antal++;
             inc(shooter,'korgskott','lyckade');
             attackStats.korgskott.lyckade++;
             if (possession === 'home') {
@@ -628,6 +628,16 @@ export function simulateMatch(
             ballCol = lane(possession,1);
             continue;
           } else {
+            // Split unsuccessful shots into genuine saves and off-target misses.
+            // A separate deterministic draw preserves the match's scoring/random stream.
+            let missHash=0;for(const ch of seed+'|'+period+'|'+phase+'|'+shooter.player.id)missHash=(Math.imul(missHash,31)+ch.charCodeAt(0))>>>0;
+            const missShare=Math.max(.12,Math.min(.4,.30+weather.wind*.008-(skill(shooter,'skott')+skill(shooter,'teknik'))*.004));
+            if((missHash%10000)/10000<missShare){
+              individualStats[defender.player.id].stats.korgraddningar.viktat=previousSaveWeight;
+              events.push({id:'basket-miss-'+period+'-'+phase,period,minute:currentMinute,type:'SHOT_BASKET',teamSide:possession,playerId:shooter.player.id,playerName:shooter.player.name,shotRow:ballRow,shotCol:ballCol,text:shooter.player.name+' skickade bollen förbi sidokorgen utan att någon försvarare rörde den.'} as any);
+              possession=possession==='home'?'away':'home';continue;
+            }
+            inc(defender,'korgraddningar');defendStats.korgraddningar.antal++;
             inc(defender,'korgraddningar','lyckade');
             defendStats.korgraddningar.lyckade++;
             events.push({
@@ -925,7 +935,7 @@ export function simulateMatch(
 
 
   const report:MatchReport = {
-    engineVersion:39,id: `match-${seed}`,
+    engineVersion:40,id: `match-${seed}`,
     date: new Date().toISOString().replace('T', ' ').substring(0, 19),
     division: homeClub.division || 'Kejsarserien',
     arenaName: homeClub.arena?.name || 'Mintrion',

@@ -87,6 +87,18 @@ export function describeEvent(event: MatchEvent, index: number): string {
         `Bollen styrdes över ramen och försvann in bland de främsta åskådarna.`,
       ]);
 
+    case 'SHOT_BASKET':
+      return compose(event,index,[
+        `${p} tog sikte på sidokorgen och lät kedjebollen stiga.`,
+        `Med en snabb vridning skickade ${p} bollen mot korgens ring.`,
+        `${p} fann en lucka och försökte lyfta bollen över korgförsvaret.`,
+        `Ett rop steg från läktaren när ${p} laddade sitt korgskott.`
+      ],[
+        'Kastet blev för långt. Kedjorna rasslade förbi ringen utan att någon försvarare behövde ingripa.',
+        'Bollen slog i ringens utsida och föll undan. Ingen räddning behövdes den här gången.',
+        'Siktet svek i sista ögonblicket och bollen passerade bredvid korgen.',
+        'Kedjebollen sjönk för tidigt och slog ned under korgen, utom räckhåll för en poäng.'
+      ],['Ett frustrerat utrop följde missen.','Försvararna kunde andas ut.','Nästa chans fick vänta.']);
     case 'SAVE_BASKET':
       return compose(event, index, [
         `${p} följde den höga bollbanan hela vägen mot sidokorgen.`,

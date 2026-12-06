@@ -1,3 +1,4 @@
+import {OwnVenueOverview} from './components/VenueDetails';
 import {LexiconView} from './components/LexiconView';
 import {KejsarcupView} from './components/KejsarcupView';
 import {CoachLicense} from './components/CoachLicense';
@@ -59,7 +60,7 @@ function Game(){
  case 'forum':return <Forum club={state.club} onClose={()=>navigate('lag')} initialThread={new URLSearchParams(location.hash.split('?')[1]||'').get('thread')}/>;
  case 'lakare':return <DoctorView club={state.club} players={state.players} onUpdateDoctorCost={updateDoctorCost}/>;
  case 'traning':return <TrainingView club={state.club} onSaveTraining={saveTraining}/>;
- case 'arena':return buildArena?<><button className="text-link" onClick={()=>setBuildArena(false)}>← Din arena</button><ArenaView club={state.club} onSaveArena={saveArena}/></>:<section><h2>Arena</h2>{state.club.arena?<><h3>{state.club.arena.name}</h3><p>{state.club.arena.capacity.toLocaleString('sv-SE')} platser · {state.club.arena.underlag}</p><ArenaRental club={state.club} onRefresh={refetch}/></>:<p>Du äger ingen arena.</p>}<button onClick={()=>setBuildArena(true)}>{state.club.arena?'Bygg om arena':'Bygg arena'}</button><VenueDirectory/></section>;
+ case 'arena':return buildArena?<><button className="text-link" onClick={()=>setBuildArena(false)}>← Din arena</button><ArenaView club={state.club} onSaveArena={saveArena}/></>:<section><h2>Arena</h2>{state.club.arena?<><OwnVenueOverview club={state.club}/><ArenaRental club={state.club} onRefresh={refetch}/></>:<p>Du äger ingen arena.</p>}<button onClick={()=>setBuildArena(true)}>{state.club.arena?'Bygg om arena':'Bygg arena'}</button><VenueDirectory/></section>;
  case 'tipset':return <TipsView clubId={state.club.id}/>;
  case 'artefakter':return <ArtifactMarket club={state.club} players={state.players} onRefresh={refetch} inventoryOnly/>;
  case 'lexikon':return <LexiconView/>;

@@ -1,3 +1,4 @@
+import {initializePotential120} from './trainingPotential';
 import {SCOUT_PLACES,scoutNeighbors} from '../constants/hiddenPlaces';
 import {coachCatalog} from './coachCatalog';
 import {publicMercenaryAppearance} from './mercenaryVisibility';
@@ -21,6 +22,7 @@ import {acquisitionMoralePenalty} from '../engine/economy';
 function visible(p:any,reveal=false,revealSpells=false){const {attributes,...rest}=p;return {...rest,artifacts:(rest.artifacts||[]).filter((id:string)=>revealSpells||!id.startsWith('magic:')&&!id.startsWith('spell:')),...((p.isMercenary||reveal)?{attributes:Object.fromEntries(Object.entries(attributes).map(([k,v])=>[k,Math.round(Number(v)*1000)/1000]))}:{})};}
 export async function initializeFeatures(){
  await initializeRules52();
+ await initializePotential120();
  if(!await record('recruitment-v4'))await db.transaction(async(tx:any)=>{
   if(await record('recruitment-v4',tx))return;
   const existing=(await tx.select().from(players)).filter((p:any)=>p.isMercenary).length;
