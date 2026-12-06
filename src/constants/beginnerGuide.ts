@@ -408,7 +408,7 @@ Du kan använda flera olika erbjudanden samtidigt. Ett visst lån blir tillgäng
 Kejsaren kan ta ut en extra avgift vid arenans portar, vilket avskräcker publik. Avgiften betalar inte av skulden. Lånehajar kan hota fans och skada spelare. Följderna upphör när lånet är återbetalt.
 
 Långvarigt för stora skulder eller en alltför negativ kassa utan möjlighet till mer kredit kan leda till konkurs. Varningarna och villkoren på ekonomisidan är därför viktiga att följa. Låna med en plan för återbetalningen.`},
- {id:9,group:'Tävla och följ spelet',title:'Seriespel och prispengar',body:`Kejsarserien är högsta ligan. Under den finns divisionerna. Varje serie har tio lag som möts hemma och borta i arton omgångar. På seriesidan hittar du tabell, matcher och statistik.
+ {id:9,group:'Tävla och följ spelet',title:'Seriespel och prispengar',body:`Kejsarserien är högsta ligan. Under den finns divisionerna. Varje serie har tio lag som möts hemma och borta i arton omgångar. Datorstyrda lag spelar med lägre effektivitet i bollspelet när de möter ett managerstyrt lag. De är därför normalt lättare motstånd än en lika stark trupp som leds av en manager, men segern är inte garanterad. På seriesidan hittar du tabell, matcher och statistik.
 
 ## Så läser du tabellen
 En matchvinst ger tre seriepoäng, oavgjort en och förlust noll. Det är alltså andra poäng än de du gör inne i en period.
