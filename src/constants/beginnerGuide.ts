@@ -167,7 +167,7 @@ Vill du pröva en uppställning utan att riskera truppens hälsa? Öppna ett ann
 
 Vänskapsmatcher börjar klockan 19.00 svensk tid på måndagar, onsdagar, torsdagar, lördagar och söndagar. Varje lag kan spela högst en match per dag. Hemmalaget väljer mellan tre kostnadsfria allmänna träningsplaner med gräs, jord eller sten. Gör uppställningen på matchsidan precis som till en seriematch, och följ sedan referatet genom att uppdatera sidan.
 
-Skadade spelare får delta. Spelare kan skadas och behöva bytas ut under vänskapsmatchen. Efter slutsignalen försvinner skadorna från just den matchen; tidigare skador påverkas inte och ingen permanent skada tillkommer. Matchen ger inget träningsunderlag, inga formförändringar, meriter eller tävlingsstatistik. Det kommer ingen publik och laget får inga matchintäkter. Magi och fribrytare har däremot sina vanliga kostnader. Välj match när du kastar magi: magi avsedd för serien förbrukas inte i en vänskapsmatch. Fler­matchersmagi räknas i seriematcher och verkar även i vänskaps- och cupmatcher däremellan utan att dessa förbrukar varaktigheten. Fribrytarens kontrakt förbrukas som vanligt. Resultatet sparas bland vänskapsmatcherna.`},
+Skadade spelare får delta. Spelare kan skadas och behöva bytas ut under vänskapsmatchen. Efter slutsignalen försvinner skadorna från just den matchen; tidigare skador påverkas inte och ingen permanent skada tillkommer. Matchen ger inget träningsunderlag, inga formförändringar, meriter eller tävlingsstatistik. Det kommer ingen publik och laget får inga matchintäkter. Magi och fribrytare har däremot sina vanliga kostnader. Välj match när du kastar magi: magi avsedd för serien förbrukas inte i en vänskapsmatch. Fler­matchersmagi räknas i seriematcher och verkar även i vänskaps- och cupmatcher däremellan utan att dessa förbrukar varaktigheten. Fribrytaren kan delta i vänskapsmatcher fram till lagets nästa tävlingsmatch utan att inhyrningen förbrukas. Resultatet sparas bland vänskapsmatcherna.`},
  {id:2,group:'Lär känna laget',title:'Mambennas folk',body:`Klubben har en huvudras, men truppen kan innehålla flera folk. Rasen ger en bakgrund och vissa vanliga styrkor, inte en garanti för hur en enskild spelare fungerar.
 
 - Människor är allsidiga och har ofta fallenhet för markering. Deras huvudstad är Skeppsvye.
@@ -232,7 +232,7 @@ Full betyder den största positionsandelen för just den egenskapen. Mindre och 
 
 Speluppfattning tränas främst centralt, lite på kanterna och en liten del i mål. Innermittar får även en liten del skotträning. Målvaktsträning ges i målet och i mindre omfattning vid sidokorgarna, på yttermitt.
 
-Aggressivitet kan inte tränas. En reserv som aldrig kommer in räknas inte som om han hade spelat. Specialfallet WO före avkast beskrivs under matchreglerna.
+Aggressivitet kan inte tränas. En reserv som byts in får samma träningsunderlag som en startspelare på samma position. Det räcker att ha deltagit; antalet spelade minuter minskar inte träningen. En reserv som aldrig kommer in räknas inte som om han hade spelat. Specialfallet WO före avkast beskrivs under matchreglerna.
 
 Varje ytterligare plupp ger mindre extra träning än den föregående. Målvakt och skott utvecklas långsammare än vanliga egenskaper; tuffhet tar längst tid. Spelare har en dold, individuell träningspotential. Den har nio nivåer, från en spelare som knappast utvecklas mer till en världstalang utan dess like. Mittnivån är normal utveckling. Potentialen är medfödd och ändras inte med åldern; särskild magi kan förbättra den. Scoutade talanger har oftare lovande potential, medan nya marknadsspelare och starttrupper kan ha alla nivåer. Potentialen avgör utvecklingstakten, inte hur bra spelaren redan är.
 
@@ -290,7 +290,7 @@ Budfliken skiljer på pågående och avslutade affärer. Kontrollera om du leder
 Öppna spelarens profil för att lägga ut honom till försäljning. Spelet föreslår ett utgångspris som du kan justera. Budhistorik och avslutade övergångar hjälper dig att följa affären.
 
 Spelarlön är en löpande kostnad. Lönerna räknas om mellan säsongerna efter Kejsarspelen, inte efter varje veckas träning.`},
- {id:26,group:'Utveckla truppen',title:'Fribrytare: förstärkning för en match',body:`En fribrytare är en spelare som du hyr till nästa match i stället för att köpa permanent. Det kan vara ett sätt att ersätta en skadad nyckelspelare eller förstärka en särskild position.
+ {id:26,group:'Utveckla truppen',title:'Fribrytare: förstärkning för en match',body:`En fribrytare är en spelare som du hyr till nästa tävlingsmatch i stället för att köpa permanent. Det kan vara ett sätt att ersätta en skadad nyckelspelare eller förstärka en särskild position.
 
 ## Så fungerar hyran
 Du betalar en engångsavgift, inte spelarens vanliga veckolön. Kontrollera matchen och placera den inhyrde där han behövs. En stjärna i uppställningen hjälper dig att känna igen honom.
