@@ -54,7 +54,7 @@ export function registerMagic(app:Express){
      const start=await record('training-potential-start',tx),base=trainingPotential(p.id,start?.lastExistingId??Number.MAX_SAFE_INTEGER,start?.nineLevelStart??Number.MAX_SAFE_INTEGER),saved=await record('training-potential-'+p.id,tx),potential=saved?.value??base;
      if(spell.instant==='heal'){if(p.currentInjury<=0)throw Error('Spelaren är inte skadad.');await tx.update(players).set({currentInjury:Math.max(0,p.currentInjury-1)}).where(eq(players.id,p.id));message=p.name+' har läkt ett aktuellt skadekors.';}
      if(spell.instant==='repair'){if(p.totalInjury<=0)throw Error('Spelaren har inget bestående slitage.');await tx.update(players).set({totalInjury:Math.max(0,Math.round((p.totalInjury-.2)*1000)/1000)}).where(eq(players.id,p.id));message=p.name+' känner att det gamla slitaget lindras.';}
-     if(spell.instant==='potential'){await put('training-potential','training-potential-'+p.id,{playerId:p.id,value:Math.round(potential*1.05*1000000)/1000000},tx);message=p.name+' har förbättrat sin träningspotential.';}
+     if(spell.instant==='potential'){if(potential>=1.2)throw Error('Spelaren har nått sin maxpotential. Det går inte att höja värdet mer.');await put('training-potential','training-potential-'+p.id,{playerId:p.id,value:Math.min(1.2,Math.round(potential*1.05*1000000)/1000000)},tx);message=p.name+' har förbättrat sin träningspotential.';}
      if(spell.instant==='reveal'){await put('potential-revealed','potential-revealed-'+club.id+'-'+p.id,{clubId:club.id,playerId:p.id},tx);message=p.name+': '+potentialDescription(potential);}
     }else{
      if(activeSpells(p.artifacts as string[]).some(s=>s.id===spell.id))throw Error('Besvärjelsen finns redan på spelaren.');
