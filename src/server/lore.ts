@@ -1,3 +1,4 @@
+import {currentClubFacts} from '../engine/loreFacts';
 import {clubEras,belongsToManager} from './clubOwnership';
 import {Express} from 'express';
 import {db} from '../db';
@@ -5,7 +6,7 @@ import {players,clubs,matches} from '../db/schema';
 import {records} from './records';
 import {ARTIFACTS} from '../constants/market';
 
-type Entry={category:string;before?:string;label:string;after?:string;entity?:{kind:'player'|'club'|'match';id:string|number}};
+type Entry={category:string;before?:string;label:string;after?:string;entity?:{kind:'player'|'club'|'match'|'artifact';id:string|number}};
 const number=(value:number)=>value.toLocaleString('sv-SE');
 const played=(game:any)=>+new Date(game.playedAt||game.matchReport?.date||0);
 const isWalkover=(game:any)=>(game.matchReport?.events||[]).some((event:any)=>String(event.id||'').startsWith('walkover')||/\bWO\b|walkover/i.test(event.text||''));
@@ -27,6 +28,7 @@ export function registerLore(app:Express){app.get('/api/lore',async(_req,res)=>{
   {category:'Speltips',label:'Två reserver i samma ruta: den vänstra får första chansen när en spelare skadas.'},
   {category:'Speltips',label:'En stark skytt behöver inte vara en bra målvakt. Jämför positionspoängen när du väljer uppställning.'}
  ];
+ entries.push(...currentClubFacts(allTeams,allPlayers));
  const linkPlayer=(row:any):Entry['entity']=>playerById.has(Number(row?.id))?{kind:'player',id:Number(row.id)}:undefined;
  const linkClub=(id:string):Entry['entity']=>humanIds.has(id)?{kind:'club',id}:undefined;
  const pushPlayerRecord=(category:string,before:string,row:any,after:string)=>{if(row?.value>0)entries.push({category,before,label:row.name,entity:linkPlayer(row),after});};
@@ -34,8 +36,8 @@ export function registerLore(app:Express){app.get('/api/lore',async(_req,res)=>{
  if(richest)entries.push({category:'Spelarrekord',before:'Högst angiven spelarlön bland managerlagen har ',label:richest.name,entity:{kind:'player',id:richest.id},after:': '+number(richest.wage)+' guld.'});
 
  const matchRecords:{[key:string]:any}={goals:null,baskets:null,interceptions:null,assists:null,saves:null,fights:null};
- const seasonGoals=new Map<string,any>();
- for(const game of humanGames){const report:any=game.matchReport||{};for(const person of report.individualStats||[]){const stats=person.stats||{},candidates={goals:Number(stats.skott?.lyckade||0),baskets:Number(stats.korgskott?.lyckade||0),interceptions:Number(stats.brytningar?.lyckade||0),assists:Number(person.assists||0),saves:Number(stats.raddningar?.lyckade||0)+Number(stats.korgraddningar?.lyckade||0),fights:Number(stats.slagsmal?.vunna||0)};for(const [key,value] of Object.entries(candidates))if(!matchRecords[key]||value>matchRecords[key].value)matchRecords[key]={id:person.id,name:person.name,value,matchId:game.id};const seasonKey=game.season+'-'+person.id,row=seasonGoals.get(seasonKey)||{id:person.id,name:person.name,season:game.season,value:0};row.value+=candidates.goals;seasonGoals.set(seasonKey,row);}}
+ const seasonGoals=new Map<string,any>(),seasonBaskets=new Map<string,any>(),seasonAssists=new Map<string,any>(),seasonBreaks=new Map<string,any>();
+ for(const game of humanGames){const report:any=game.matchReport||{};for(const person of report.individualStats||[]){const stats=person.stats||{},candidates={goals:Number(stats.skott?.lyckade||0),baskets:Number(stats.korgskott?.lyckade||0),interceptions:Number(stats.brytningar?.lyckade||0),assists:Number(person.assists||0),saves:Number(stats.raddningar?.lyckade||0)+Number(stats.korgraddningar?.lyckade||0),fights:Number(stats.slagsmal?.vunna||0)};for(const [key,value] of Object.entries(candidates))if(!matchRecords[key]||value>matchRecords[key].value)matchRecords[key]={id:person.id,name:person.name,value,matchId:game.id};const seasonKey=game.season+'-'+person.id,row=seasonGoals.get(seasonKey)||{id:person.id,name:person.name,season:game.season,value:0};row.value+=candidates.goals;seasonGoals.set(seasonKey,row);for(const [map,value] of [[seasonBaskets,candidates.baskets],[seasonAssists,candidates.assists],[seasonBreaks,candidates.interceptions]] as const){const r=map.get(seasonKey)||{id:person.id,name:person.name,season:game.season,value:0};r.value+=value;map.set(seasonKey,r);}}}
  pushPlayerRecord('Matchrekord','Flest vanliga mål av en spelare i samma match har ',matchRecords.goals,': '+matchRecords.goals?.value+'.');
  pushPlayerRecord('Matchrekord','Flest korgmål av en spelare i samma match har ',matchRecords.baskets,': '+matchRecords.baskets?.value+'.');
  pushPlayerRecord('Matchrekord','Flest lyckade brytningar av en spelare i samma match har ',matchRecords.interceptions,': '+matchRecords.interceptions?.value+'.');
@@ -45,6 +47,7 @@ export function registerLore(app:Express){app.get('/api/lore',async(_req,res)=>{
  const seasonScorer=[...seasonGoals.values()].sort((a,b)=>b.value-a.value)[0];
  if(seasonScorer?.value)entries.push({category:'Säsongsrekord',before:'Flest vanliga mål under en säsong har ',label:seasonScorer.name,entity:linkPlayer(seasonScorer),after:' gjort: '+seasonScorer.value+' under säsong '+seasonScorer.season+'.'});
 
+ for(const [map,title] of [[seasonBaskets,'korgmål'],[seasonAssists,'assist'],[seasonBreaks,'lyckade brytningar']] as const){const r=[...map.values()].sort((a,b)=>b.value-a.value)[0];if(r?.value)entries.push({category:'Säsongsrekord',before:'Flest '+title+' under en säsong har ',label:r.name,entity:linkPlayer(r),after:': '+r.value+' under säsong '+r.season+'.'});}
  const scoredMatch=(game:any)=>(game.matchReport?.events||[]).filter((event:any)=>event.type==='GOAL_NORMAL'||event.type==='GOAL_BASKET').length;
  const injuredMatch=(game:any)=>(game.matchReport?.injuries?.home?.length||0)+(game.matchReport?.injuries?.away?.length||0);
  const bestCombined:any=[...humanGames].sort((a,b)=>scoredMatch(b)-scoredMatch(a))[0];
@@ -74,7 +77,7 @@ export function registerLore(app:Express){app.get('/api/lore',async(_req,res)=>{
  const recordSale=completedPlayers.filter((sale:any)=>!sale.sellerId||belongsToManager(eras.get(sale.sellerId),sale.endsAt)).sort((a:any,b:any)=>b.price-a.price)[0];
  if(recordSale){const player=playerById.get(recordSale.playerId);entries.push({category:'Transferrekord',before:'Rikets dyraste spelarförsäljning är ',label:player?.name||'en tidigare spelare',entity:player?{kind:'player',id:player.id}:undefined,after:': '+number(recordSale.price)+' guld.'});}
  const artifactSale=completedArtifacts.filter((sale:any)=>!sale.sellerId||belongsToManager(eras.get(sale.sellerId),sale.endsAt)).sort((a:any,b:any)=>b.price-a.price)[0];
- if(artifactSale){const buyer=humanIds.has(artifactSale.bidderId)?teamById.get(artifactSale.bidderId):null;entries.push({category:'Artefaktrekord',before:'Dyraste artefakten som sålts är ',label:ARTIFACTS.find(item=>item.id===artifactSale.artifactId)?.name||'en okänd artefakt',after:' för '+number(artifactSale.price)+' guld'+(buyer?' till '+buyer.name:'')+'.'});}
+ if(artifactSale){const buyer=humanIds.has(artifactSale.bidderId)?teamById.get(artifactSale.bidderId):null;entries.push({category:'Artefaktrekord',before:'Dyraste artefakten som sålts är ',label:ARTIFACTS.find(item=>item.id===artifactSale.artifactId)?.name||'en okänd artefakt',entity:{kind:'artifact',id:artifactSale.artifactId},after:' för '+number(artifactSale.price)+' guld'+(buyer?' till '+buyer.name:'')+'.'});}
  cache={until:Date.now()+5*60_000,entries};
  res.json(entries[Math.floor(Math.random()*entries.length)]);
 }catch(error:any){res.status(500).json({error:error.message});}});}

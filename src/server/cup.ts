@@ -48,12 +48,12 @@ export async function advanceCup(){
   let cup=await record('cup-season-'+world.season,tx);
   if(!cup){const series=(await records('fixture',tx)).filter(f=>(f.season||1)===world.season).sort((a,b)=>a.date.localeCompare(b.date));if(!series.length)return;await createSeasonCup(tx,world.season,series[0].date);cup=await record('cup-season-'+world.season,tx);}
   if(!cup||cup.championId)return;
-  const fixtures=(await records('cup-fixture',tx)).filter(f=>f.season===world.season),current=fixtures.filter(f=>f.round===cup.currentRound);
+  const fixtures=(await records('cup-fixture',tx)).filter(f=>f.season===world.season),current=fixtures.filter(f=>f.round===cup.currentRound).sort((a,b)=>Number(a.id.split('-').at(-1))-Number(b.id.split('-').at(-1)));
   if(!current.length||current.some(f=>!f.played||!f.winnerId))return;
   if(cup.currentRound===9){const winnerId=current[0].winnerId;await put('cup-season',cup.id,{...cup,championId:winnerId,finishedAt:new Date().toISOString()},tx);const team=(await tx.select().from(clubs).where(eq(clubs.id,winnerId)))[0];await put('trophy','kejsarcup-'+world.season,{clubId:winnerId,season:world.season,name:'Kejsarcupen',date:new Date().toISOString(),clubName:team?.name},tx);return;}
   const round=cup.currentRound+1,ids=current.map(f=>f.winnerId).concat(round===2?cup.directIds:[]),rng=new SeededRNG(cup.seed+round*104729);
   const currentTeams=await tx.select().from(clubs),entries=cup.entrants.map((e:any)=>({...e,isBot:currentTeams.find((t:any)=>t.id===e.id)?.isBot??e.isBot,merit:currentTeams.find((t:any)=>t.id===e.id)?.merit??e.merit}));
-  const drawn=drawCupRound(cup.season,round,ids,entries,cup.dates[round-1],()=>rng.next());await reserveCupDate(tx,drawn);for(const f of drawn)await put('cup-fixture',f.id,f,tx);
+  const drawn=drawCupRound(cup.season,round,ids,entries,cup.dates[round-1],()=>rng.next(),round>5);await reserveCupDate(tx,drawn);for(const f of drawn)await put('cup-fixture',f.id,f,tx);
   await put('cup-season',cup.id,{...cup,currentRound:round},tx);
  });
 }
