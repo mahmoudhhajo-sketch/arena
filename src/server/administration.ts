@@ -1,3 +1,4 @@
+import {registerAccessAudit} from './accessAudit';
 import {venueCatalog} from '../constants/venues';
 import {validateVenueEdit,refreshVenueEdits} from './venueEditing';
 import {lexiconEntry} from '../constants/lexicon';
@@ -22,6 +23,7 @@ export function registerAdministration(app:Express){
  app.get('/api/lexicon-content',async(_req,res)=>{try{res.json(await records('lexicon-content'))}catch{res.status(500).json({error:'Lexikonet kunde inte hämtas.'})}});
  app.get('/api/site-texts',async(_req,res)=>{try{res.json(Object.fromEntries((await records('site-text')).filter(x=>x.active&&Object.hasOwn(SITE_COPY,x.key)).map(x=>[x.key,x.body])))}catch{res.status(500).json({error:'Texterna kunde inte hämtas.'})}});
  app.use('/api/administration',(req:any,res,next)=>{if(!req.arenaUser?.admin)return res.status(403).json({error:'Administratörsbehörighet krävs.'});next();});
+ registerAccessAudit(app);
  app.get('/api/administration',async(_req,res)=>{try{
   const teams=await db.select().from(clubs),accounts=await records('account'),bans=await records('moderation-account'),roles=await records('admin-role'),loginEvents=await records('login-event'),sessions=await records('session'),activity=await records('user-activity'),now=Date.now();
   for(const a of accounts){const last=latestActivity(a.userId,sessions,loginEvents,activity);if(last&&last>Number(activity.find(x=>x.userId===a.userId)?.lastSeen||0))await rememberActivity(a.userId,last);}

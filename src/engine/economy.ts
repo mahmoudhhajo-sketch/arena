@@ -8,7 +8,7 @@ export function attendanceDemand(home:any,away:any,ticket:number,variation=.5){
  const history=1+Math.min(.04,(home.wins+home.draws+home.losses||0)*.0015);
  const visiting=1.05+.02*(1-Math.exp(-Math.max(0,away.merit||0)/15));
  const derby=home.hometown&&away.hometown&&home.hometown===away.hometown?1.13:1;
- return Math.round(base*merit*form*history*visiting*derby*Math.exp(-.13*(Math.max(0,ticket)-3))*(.94+variation*.12));
+ return Math.round(base*(tier>=1&&tier<=3?1.1:1)*merit*form*history*visiting*derby*Math.exp(-.13*(Math.max(0,ticket)-3))*(.94+variation*.12));
 }
 export function arenaConfidence(toughness:number,glory:number,dread:number,homeFans:number,isHome:boolean){
  const courage=isHome?.10*(1-Math.exp(-Math.max(0,glory)/20)):0;
