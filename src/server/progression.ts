@@ -90,10 +90,10 @@ export function tuneSpecializedMarketWage(attributes:any,target:number,role:stri
  const keys=Object.keys(shaped).filter(k=>k!=='aggressivitet');
  const roleKeys=MARKET_ROLE_PRIMARY[role]||MARKET_ROLE_PRIMARY.midfielder;
  const draw=(pool:string[])=>pool[Math.min(pool.length-1,Math.floor(random()*pool.length))];
- const roll=random(),count=roll<.4?1:roll<.8?2:3;
- const favored=random()<.8?(strengths[race]||[]):[];
- const primary=new Set<string>([draw(favored.length?favored:roleKeys)]);
- while(primary.size<count){const pool=(random()<.5?keys:roleKeys).filter(k=>!primary.has(k));primary.add(draw(pool.length?pool:keys.filter(k=>!primary.has(k))));}
+ const coherent=random()<.6;const roll=random(),count=coherent?(roll<.6?2:3):(roll<.5?1:roll<.9?2:3);
+ const favored=!coherent&&random()<.65?(strengths[race]||[]):[];
+ const primary=new Set<string>([coherent?roleKeys[0]:draw(favored.length?favored:roleKeys)]);
+ while(primary.size<count){const pool=(!coherent&&random()<.5?keys:roleKeys).filter(k=>!primary.has(k));primary.add(draw(pool.length?pool:keys.filter(k=>!primary.has(k))));}
  const limits:Record<string,number>={};
  for(const key of keys){if(primary.has(key)){limits[key]=8;shaped[key]=4.5+random()*2.5;}else{limits[key]=1.5+random()*4.5;shaped[key]=Math.min(limits[key],.5+random()*4);}}
  // Never invent extra strengths just to hit a wage target. Incomplete players
