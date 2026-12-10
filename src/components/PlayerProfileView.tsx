@@ -1,3 +1,4 @@
+import {GameText} from './GameText';
 import {Meter} from './SquadOverview';
 import {InjuryMark} from './InjuryMark';
 import {SPELLS} from '../constants/spells';
@@ -105,7 +106,7 @@ export const PlayerProfileView: React.FC<PlayerProfileViewProps> = ({
                     <div className="flex flex-wrap gap-1">
                       {player.artifacts.filter(a=>!a.includes(':')||Number(a.split(':')[2])>Date.now()).map((artifact) => (
                         <span key={ARTIFACTS.find(a=>a.id===(artifact.startsWith('effect:')?artifact.split(':')[1]:artifact))?.name||SPELLS.find(s=>s.id===artifact.split(':')[1])?.name||artifact} className="border border-[#a89982] bg-[#eee5d7] px-1.5 py-0.5 rounded text-[11px]">
-                          {ARTIFACTS.find(a=>a.id===(artifact.startsWith('effect:')?artifact.split(':')[1]:artifact))?.name||SPELLS.find(s=>s.id===artifact.split(':')[1])?.name||artifact}
+                          <GameText text={ARTIFACTS.find(a=>a.id===(artifact.startsWith('effect:')?artifact.split(':')[1]:artifact))?.name||SPELLS.find(s=>s.id===artifact.split(':')[1])?.name||artifact}/>
                         </span>
                       ))}
                     </div>

@@ -1,3 +1,4 @@
+import {seasonWeather} from './seasonWeather';
 import {matchPresentation} from './matchPresentation';
 import {scoutTrainingPotential} from '../engine/trainingPotential';
 import {SCOUT_PLACES,WAARP,scoutNeighbors,discoversWaarp} from '../constants/hiddenPlaces';
@@ -278,7 +279,7 @@ await db.transaction(async(tx:any)=>{
    home.lineup={...home.lineup,underlag:home.arena.underlag==='Nimonimbus'?home.lineup.underlag:home.arena.underlag};
    const prepared=(await records('match-weather',tx)).filter(s=>s.fixtureId===f.id),ward=prepared.find(s=>s.effect==='ward');
    for(const p of [...hs,...as]){p.artifacts=artifactsForFixture(p.artifacts,f);if(ward)p.artifacts=p.artifacts.filter((a:string)=>!a.startsWith('magic:')&&!a.startsWith('spell:'));}
-   const weather:any=weatherFor(matchWeatherPlace(home.arena as any,home.hometown),new Date(f.date));
+   const weather:any=await seasonWeather(matchWeatherPlace(home.arena as any,home.hometown),new Date(f.date),tx);
    weather.magicCasters=ward?[ward]:prepared;weather.preparedMagic=ward?[]:prepared;weather.spells=ward?[ward.spellId]:prepared.map(s=>s.spellId);
    (weather as any).friendly=!!f.friendly;
    if(f.cup){(weather as any).cup=true;(weather as any).neutral=!!f.neutral;if(f.neutral)home.lineup.underlag='Nimonimbus';const interest=divisionTier(home.division)<=divisionTier(away.division)?home:away;(weather as any).attendanceClub={division:interest.division,merit:interest.merit,recentForm:(interest as any).recentForm};}

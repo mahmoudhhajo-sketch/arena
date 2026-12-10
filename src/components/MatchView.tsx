@@ -1,3 +1,4 @@
+import {GameText} from './GameText';
 import {skyDescription} from '../engine/weather';
 import {InjuryMark} from './InjuryMark';
 import React, { useState } from 'react';
@@ -207,7 +208,7 @@ export const MatchView: React.FC<MatchViewProps> = ({
                             <span className="text-[10px] text-stone-400 font-bold mr-1">
                               {evt.minute}&apos;
                             </span>
-                            {evt.text}
+                            <GameText text={evt.text}/>
                           </div>
                         ))
                       ) : (

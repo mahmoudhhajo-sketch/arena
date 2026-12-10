@@ -376,7 +376,7 @@ Arenaval och valbart underlag låses en timme före avkast. Tidpunkten visas i m
 
 ## Bygga och hyra ut
 När du bygger väljer du antal platser inom den valda arenatypens gräns. En större och mer påkostad arena kostar både att bygga och att driva. Sätt ett uthyrningspris om andra lag ska använda den och jämför möjliga intäkter med veckokostnaden.`},
- {id:19,group:'Driv klubben',title:'Väder och spelvillkor',body:`Matchen använder vädret på den ort där arenan ligger. På en allmän arena används hemmalagets hemort. Vädermagi kan ändra dessa förhållanden för matchen. Dagens väder visas i spelet. Mambenna har ett gemensamt väderläge med regionala skillnader: kusten är ofta blåsigare och regnigare, bergen kallare och ökenmarkerna varmare.
+ {id:19,group:'Driv klubben',title:'Väder och spelvillkor',body:`Matchen använder vädret på den ort där arenan ligger. På en allmän arena används hemmalagets hemort. Vädermagi kan ändra dessa förhållanden för matchen. Dagens väder visas i spelet. Varje spelsäsong går genom vår, sommar, höst och vinter. Vädret ger begränsade för- och nackdelar; spelarnas kvalitet och lagets spel är fortfarande avgörande. Mambenna har ett gemensamt väderläge med regionala skillnader: kusten är ofta blåsigare och regnigare, bergen kallare och ökenmarkerna varmare.
 
 ## Varför spelar vädret roll?
 Vädret beskrivs med temperatur, vind, molnighet och nederbörd. Stark vind gör passningar svårare. Nederbörd försämrar fästet vid löpningar. På jord blir det dessutom lera, som gör löpningarna tyngre och kräver mer kondition. Värme kostar ork, särskilt under en klar och solig himmel.
@@ -476,7 +476,7 @@ Tidigare omgångar visar resultat och vinnare. Topplistorna låter dig följa hu
 ## Vägen till finalen
 Alla lag i division 3 och 18 lag i division 2 spelar kvalomgången. Övriga lag går direkt till omgång 2. Division 2:s användarlag prioriteras för direktplatserna, därefter avgör merit och vid lika merit lottning. Seedningen bestäms vid säsongsstart och ändras inte under cupen.
 
-Efter kvalet återstår 256 lag. Nya motståndare lottas efter varje färdigspelad omgång. Finalen spelas den nionde söndagen. På Kejsarcupen i menyn ser du lottning, slutspelsträd, statistik, ditt lags nästa match och tidigare cupmästare. Under Världen → Lexikon kan du också läsa om cupens tillkomst. Ditt lag kan inte boka en vänskapsmatch samma dag som det har en cupmatch.
+Efter kvalet återstår 256 lag. Efter kvalet börjar Omgång 1. Nya motståndare lottas fram till och med sextondelsfinalen. Därefter följer vinnarna ett fast slutspelsträd till finalen, utan nya lottningar. Finalen spelas den nionde söndagen. På Kejsarcupen i menyn ser du lottning, slutspelsträd, statistik, ditt lags nästa match och tidigare cupmästare. Under Världen → Lexikon kan du också läsa om cupens tillkomst. Ditt lag kan inte boka en vänskapsmatch samma dag som det har en cupmatch.
 
 ## Hemmaplan och publik
 Till och med kvartsfinal får laget från den lägre divisionen hemmaplan. På samma divisionsnivå går hemmaplan till laget med lägre merit; lika merit avgörs genom lottning. Hemmalaget spelar på sin egen arena, eller den allmänna arenan om det saknar en egen. Hemmalaget väljer inträde och behåller publikintäkterna. Besöksintresset utgår från laget från den högre divisionen, men arenans kapacitet begränsar publiken.

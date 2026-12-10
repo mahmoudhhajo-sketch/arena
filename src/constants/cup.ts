@@ -1,7 +1,7 @@
 import {swedishDay} from './friendlies';
 export const CUP_NAME='Kejsarcupen';
 export const CUP_FIRST_SEASON=2;
-export const CUP_ROUNDS=['Kvalomgång','Omgång 2','Omgång 3','Omgång 4','Sextondelsfinal','Åttondelsfinal','Kvartsfinal','Semifinal','Final'];
+export const CUP_ROUNDS=['Kvalomgång','Omgång 1','Omgång 2','Omgång 3','Sextondelsfinal','Åttondelsfinal','Kvartsfinal','Semifinal','Final'];
 export const CUP_MATCH_COUNTS=[144,128,64,32,16,8,4,2,1];
 export function cupDates(firstLeagueMatch:string){
  const day=new Date(swedishDay(firstLeagueMatch)+'T12:00:00Z');day.setUTCDate(day.getUTCDate()+(7-day.getUTCDay())%7);
