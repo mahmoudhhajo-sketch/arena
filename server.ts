@@ -1,3 +1,4 @@
+import {registerDeviceIdentity} from './src/server/deviceIdentity';
 import {refreshVenueEdits} from './src/server/venueEditing';
 import {initializeSchedule106} from './src/server/schedule106';
 import {initializeRevision105} from './src/server/revision105';
@@ -113,6 +114,7 @@ app.use(express.json({limit:"1mb"}));
 app.param('division',(req:any,_res,next,value)=>{req.params.division=canonicalDivision(value);next()});
 app.use('/api',(req:any,_res,next)=>{if(typeof req.query.division==='string')req.query.division=canonicalDivision(req.query.division);if(typeof req.query.category==='string')req.query.category=canonicalDivision(req.query.category);if(req.body&&typeof req.body.category==='string')req.body.category=canonicalDivision(req.body.category);next()});
 registerClubIdAliases(app);
+registerDeviceIdentity(app);
 registerAuth(app);
 registerCoachLicense(app);
 registerContactPreferences(app);registerRecruitmentCampaign(app);
