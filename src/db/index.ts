@@ -52,6 +52,8 @@ export async function initializeDatabase() {
   }
   await db.execute(sql`ALTER TABLE players ALTER COLUMN current_injury TYPE double precision`);
   await db.execute(sql`ALTER TABLE clubs ALTER COLUMN merit TYPE double precision`);
+  await db.execute(sql`CREATE INDEX IF NOT EXISTS access_device_date_idx ON game_records ((payload->>'deviceId'),(payload->>'date')) WHERE kind='security-access'`);
+  await db.execute(sql`CREATE INDEX IF NOT EXISTS access_user_date_idx ON game_records ((payload->>'userId'),(payload->>'date')) WHERE kind='security-access'`);
   // Hot paths used by almost every page and by the world clock.
   await db.execute(sql`CREATE INDEX IF NOT EXISTS game_records_kind_idx ON game_records (kind)`);
   await db.execute(sql`CREATE INDEX IF NOT EXISTS clubs_user_id_idx ON clubs (user_id)`);

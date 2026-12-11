@@ -1,3 +1,4 @@
+import {PrivacyControls} from './components/PrivacyControls';
 import {OwnVenueOverview} from './components/VenueDetails';
 import {LexiconView} from './components/LexiconView';
 import {KejsarcupView} from './components/KejsarcupView';
@@ -73,4 +74,4 @@ function Game(){
 }
 
 
-export default function App(){return <LoginGate><Game/></LoginGate>}
+export default function App(){return <><PrivacyControls/><LoginGate><Game/></LoginGate></>}

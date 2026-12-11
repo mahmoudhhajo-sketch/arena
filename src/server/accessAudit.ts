@@ -1,3 +1,6 @@
+import {clubs} from '../db/schema';
+import {eq} from 'drizzle-orm';
+import {validDevice,pruneAccessLogs} from './deviceIdentity';
 import {isIP} from 'node:net';
 import {randomUUID,createHash} from 'node:crypto';
 import {sql} from 'drizzle-orm';
@@ -8,9 +11,9 @@ export function accessIp(req:any){const value=String(req.ip||req.socket?.remoteA
 /** Only server-resolved proxy addresses, no browser fingerprints or request contents. */
 export async function recordAccess(req:any,userId:string,type:'login'|'logout'|'activity'){
  const now=Date.now(),ip=accessIp(req);if(!userId||userId==='guest')return;
- const key=userId+'|'+ip,slot=Math.floor(now/1800000);if(type==='activity'&&seen.get(key)===slot)return;
- try{await put('security-access','access-'+(type==='activity'?createHash('sha256').update(key+'|'+slot).digest('hex'):randomUUID()),{userId,type,ip,date:new Date(now).toISOString()});if(type==='activity')seen.set(key,slot);
- if(now-cleaned>86400000){cleaned=now;await db.execute(sql`DELETE FROM game_records WHERE kind='security-access' AND payload->>'date'<${new Date(now-90*86400000).toISOString()}`);for(const[k,v]of seen)if(v<slot-1)seen.delete(k);}
+ const deviceId=validDevice(req.arenaDeviceId)?req.arenaDeviceId:null;const key=userId+'|'+ip+'|'+deviceId,slot=Math.floor(now/1800000);if(type==='activity'&&seen.get(key)===slot)return;
+ try{let device:any={};if(deviceId){const [club]=await db.select({id:clubs.id,name:clubs.name}).from(clubs).where(eq(clubs.userId,userId)).limit(1);device={deviceId,clubId:club?.id||null,clubName:club?.name||null,userAgent:String(req.headers?.['user-agent']||'').slice(0,512),consentAt:req.deviceConsentAt||null,consentVersion:'v1'};}await put('security-access','access-'+(type==='activity'?createHash('sha256').update(key+'|'+slot).digest('hex'):randomUUID()),{userId,type,ip,date:new Date(now).toISOString(),...device});if(type==='activity')seen.set(key,slot);
+ if(now-cleaned>86400000){cleaned=now;await pruneAccessLogs(now);for(const[k,v]of seen)if(v<slot-1)seen.delete(k);}
  }catch{console.warn('Access audit could not be saved');}
 }
 export function registerAccessAudit(app:any){app.get('/api/administration/access',async(req:any,res:any)=>{
