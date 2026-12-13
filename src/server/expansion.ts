@@ -1,3 +1,4 @@
+import {inactive} from './forfeits';
 import {seasonWeather} from './seasonWeather';
 import {matchPresentation} from './matchPresentation';
 import {scoutTrainingPotential} from '../engine/trainingPotential';
@@ -263,7 +264,8 @@ await db.transaction(async(tx:any)=>{
    const hs=await tx.select().from(players).where(pending?.homeIds?.length?inArray(players.id,pending.homeIds):eq(players.clubId,home.id)),as=await tx.select().from(players).where(pending?.awayIds?.length?inArray(players.id,pending.awayIds):eq(players.clubId,away.id));
    if(f.friendly)for(const p of [...hs,...as])p.currentInjury=0;
    const originalSpells=new Map<number,string[]>(pending?.originalSpells||[...hs,...as].map(p=>[p.id,p.artifacts]));const currentArtifacts=new Map([...hs,...as].map(p=>[p.id,[...p.artifacts]]));
-   let report=pending?.report;
+   const ih=await inactive(home,tx),ia=await inactive(away,tx),forced=ih||ia;
+   let report=forced?null:pending?.report;
    if(!report){
    const homeSaved=await record('match-lineup-'+f.id+'-'+home.id,tx),awaySaved=await record('match-lineup-'+f.id+'-'+away.id,tx),homePreset=(await record('presets-'+home.id,tx))?.presets?.[0]?.lineup,awayPreset=(await record('presets-'+away.id,tx))?.presets?.[0]?.lineup;
    home.lineup=homeSaved&&!homeSaved.automatic?homeSaved.lineup:homePreset||homeSaved?.lineup||home.lineup;
@@ -280,13 +282,13 @@ await db.transaction(async(tx:any)=>{
    const prepared=(await records('match-weather',tx)).filter(s=>s.fixtureId===f.id),ward=prepared.find(s=>s.effect==='ward');
    for(const p of [...hs,...as]){p.artifacts=artifactsForFixture(p.artifacts,f);if(ward)p.artifacts=p.artifacts.filter((a:string)=>!a.startsWith('magic:')&&!a.startsWith('spell:'));}
    const weather:any=await seasonWeather(matchWeatherPlace(home.arena as any,home.hometown),new Date(f.date),tx);
-   weather.magicCasters=ward?[ward]:prepared;weather.preparedMagic=ward?[]:prepared;weather.spells=ward?[ward.spellId]:prepared.map(s=>s.spellId);
+   if(forced)weather.administrativeWO={home:ih,away:ia};weather.magicCasters=ward?[ward]:prepared;weather.preparedMagic=ward?[]:prepared;weather.spells=ward?[ward.spellId]:prepared.map(s=>s.spellId);
    (weather as any).friendly=!!f.friendly;
    if(f.cup){(weather as any).cup=true;(weather as any).neutral=!!f.neutral;if(f.neutral)home.lineup.underlag='Nimonimbus';const interest=divisionTier(home.division)<=divisionTier(away.division)?home:away;(weather as any).attendanceClub={division:interest.division,merit:interest.merit,recentForm:(interest as any).recentForm};}
    report=await simulateMatchAsync(home,away,hs,as,Number(new Date(f.date))+(home.id+away.id).split('').reduce((a,c)=>a+c.charCodeAt(0),0),home.lineup.underlag,weather,overdueEffects(await records('loan',tx),home.id,new Date(f.date)),fixtureScenario(f));
    }
    report.id=f.id;report.date=f.date;if(f.cup){report.cup=true;report.neutral=!!f.neutral;report.division='Kejsarcupen';report.durationMinutes??=report.events.find((e:any)=>e.type==='MATCH_END'&&/WO|walkover/i.test(e.text))?.minute??75;report.cupResult??=cupDecision(report,()=>new SeededRNG(+new Date(f.date)).next());if(f.round===9){const decision=report.events.find((e:any)=>e.id==='cup-decision');if(decision)decision.text=report[report.cupResult.side==='home'?'homeClub':'awayClub'].name+' är Kejsarcupmästare efter '+report.cupResult.method+'.';}}if(f.friendly){report.friendly=true;report.division='Vänskapsmatch';report.attendance=0;report.ticketPrice=0;}
-   if(!early&&+now<+new Date(f.date)+(f.cup?(report.durationMinutes??75):f.friendly?friendlyDuration(report):75)*60000){await put('live-match','live-'+f.id,{report,homeIds:hs.map(p=>p.id),awayIds:as.map(p=>p.id),originalSpells:[...originalSpells]},tx);return;}
+   if(!forced&&!early&&+now<+new Date(f.date)+(f.cup?(report.durationMinutes??75):f.friendly?friendlyDuration(report):75)*60000){await put('live-match','live-'+f.id,{report,homeIds:hs.map(p=>p.id),awayIds:as.map(p=>p.id),originalSpells:[...originalSpells]},tx);return;}
    if(f.friendly){
     for(const [side,squad] of [['home',hs],['away',as]] as any[]){
      const credit=matchParticipation(report,side);if(!credit.started)continue;
@@ -304,10 +306,10 @@ await db.transaction(async(tx:any)=>{
    }
    await tx.insert(matches).values({id:f.id,round:f.round,division:f.division,homeClubId:home.id,awayClubId:away.id,homeScore:report.finalScore.home,awayScore:report.finalScore.away,matchReport:report,season:f.season||1,playedAt:new Date(f.date)});
    for(const [c,scored,conceded] of [[home,report.finalScore.home,report.finalScore.away],[away,report.finalScore.away,report.finalScore.home]] as any[]){
-    const wins=c.wins+(scored>conceded?1:0),draws=c.draws+(scored===conceded?1:0),losses=c.losses+(scored<conceded?1:0);
+    const wins=c.wins+(scored>conceded?1:0),draws=c.draws+(scored===conceded&&!forced?1:0),losses=c.losses+(scored<conceded||ih&&ia?1:0);
     const income=c.id===home.id&&!f.neutral?report.attendance*report.ticketPrice:0;
     if(f.cup){if(income)await tx.update(clubs).set({gold:sql`${clubs.gold}+${income}`}).where(eq(clubs.id,c.id));}else
-    await tx.update(clubs).set({wins,draws,losses,goalsFor:c.goalsFor+scored,goalsAgainst:c.goalsAgainst+conceded,recordString:wins+'/'+draws+'/'+losses,gold:c.gold+income,merit:Math.round((c.merit+matchMerit(c.division,scored,conceded))*1000000)/1000000}).where(eq(clubs.id,c.id));
+    await tx.update(clubs).set({wins,draws,losses,goalsFor:c.goalsFor+scored,goalsAgainst:c.goalsAgainst+conceded,recordString:wins+'/'+draws+'/'+losses,gold:c.gold+income,merit:Math.round((c.merit+(ih&&ia?0:matchMerit(c.division,scored,conceded)))*1000000)/1000000}).where(eq(clubs.id,c.id));
     if(income)await put('ledger','income-'+f.id,{clubId:c.id,amount:income,category:f.cup?'Publikintäkter · Kejsarcupen':'Matchintäkter',date:f.date},tx);
    }
    if(f.cup)await settleCupMatch(tx,f,report);else await refreshDivisionPositions(tx,f.division);
@@ -324,7 +326,7 @@ await db.transaction(async(tx:any)=>{
     }
    }
    for(const contract of (await records('mercenary-contract',tx)).filter(c=>[home.id,away.id].includes(c.clubId)&&!c.completed&&+new Date(c.hiredAt)<=+new Date(f.date))){await tx.update(players).set({clubId:null}).where(eq(players.id,contract.playerId));await put('mercenary-contract',contract.id,{...contract,completed:true},tx);}
-   await put(f.cup?'cup-fixture':'fixture',f.id,{...f,played:true,homeScore:report.finalScore.home,awayScore:report.finalScore.away,...(f.cup?{winnerId:report.cupResult.winnerId,decision:report.cupResult.method}: {})},tx);await tx.delete(gameRecords).where(eq(gameRecords.id,'live-'+f.id));
+   await put(f.cup?'cup-fixture':'fixture',f.id,{...f,...(forced?{administrativeWO:true}:{}),played:true,homeScore:report.finalScore.home,awayScore:report.finalScore.away,...(f.cup?{winnerId:report.cupResult.winnerId,decision:report.cupResult.method}: {})},tx);await tx.delete(gameRecords).where(eq(gameRecords.id,'live-'+f.id));
    await tx.update(worldState).set({...(!f.cup?{round:f.round}:{}),totalMatchesPlayed:sql`${worldState.totalMatchesPlayed}+1`,updatedAt:now});
   });
 }

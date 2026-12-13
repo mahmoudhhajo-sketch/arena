@@ -252,16 +252,17 @@ export function simulateMatch(
   for(const [index,cast] of (weatherInput?.magicCasters||weatherInput?.preparedMagic||[]).entries()){if(!(weatherInput?.spells||[]).includes(cast.spellId))continue;const side=cast.clubId===homeClub.id?'home':cast.clubId===awayClub.id?'away':null;if(!side)continue;events.push({id:'magic-arena-'+cast.spellId+'-'+index,period:0,minute:0,type:'PREMATCH',teamSide:side,text:spellCommentary(spellById(cast.spellId)||{id:cast.spellId,name:cast.spellId,description:''}),important:true} as any);}
   if(crowdEffects.portSurcharge>0)events.push({id:'imperial-gates',period:0,minute:0,type:'PREMATCH',teamSide:'neutral',text:'Kejsarens män väntar vid arenans portar. Deras extra avgift får en del av supportrarna att vända hem innan avkast.',important:true} as any);
   // Check walkover condition (Section 12 & 53)
-  if (homeSquad.walkover || awaySquad.walkover) {
-    const homeWon = awaySquad.walkover;
-    const finalScore = homeWon ? { home: 5, away: 0 } : { home: 0, away: 5 };
+  const adminWO=(weather as any)?.administrativeWO;
+  if (adminWO || homeSquad.walkover || awaySquad.walkover) {
+    const homeWon = adminWO ? !adminWO.home : awaySquad.walkover;
+    const finalScore = adminWO?.home && adminWO?.away ? {home:0,away:0} : homeWon ? { home: 5, away: 0 } : { home: 0, away: 5 };
     events.push({
       id: 'walkover',
       period: 1,
       minute: 0,
       type: 'MATCH_END',
       teamSide: homeWon ? 'home' : 'away',
-      text: homeWon
+      text: adminWO ? (adminWO.home&&adminWO.away?"Båda lagen lämnar WO. Inga seriepoäng delas ut.":(homeWon?awayClub:homeClub).name+" är inaktivt och lämnar WO. "+(homeWon?homeClub:awayClub).name+" vinner med 5–0.") : homeWon
         ? `${awayClub.name} kunde inte ställa upp med minst 6 spelare och förlorar på walkover (5-0)!`
         : `${homeClub.name} kunde inte ställa upp med minst 6 spelare och förlorar på walkover (0-5)!`,
       scoreAfter: finalScore,
