@@ -77,6 +77,15 @@ export function registerFeatures(app:Express){
  route('get','/api/training-gains/:clubId',async req=>{
   const clubId=req.params.clubId,cutoff=Date.now()-7*86400000;
   const saved=(await records('training-gain')).filter(g=>g.clubId===clubId&&+new Date(g.date)>cutoff);
+  if(req.query.report==='1'){
+   const date=saved.map(g=>g.date).sort().pop();
+   const squad=await db.select({id:players.id,name:players.name,shirtNumber:players.shirtNumber}).from(players).where(eq(players.clubId,clubId));
+   return saved.filter(g=>g.date===date&&g.before&&g.after).map(g=>{
+    const player=squad.find(p=>p.id===Number(g.playerId));
+    const trained=Object.keys(ATTRIBUTE_NAMES_SV).filter(k=>g.after[k]>g.before[k]);
+    return {...player,playerId:g.playerId,date,trained,raised:trainingStepGains(g.before,g.after)};
+   }).filter(g=>g.trained.length).sort((a,b)=>(a.shirtNumber||999)-(b.shirtNumber||999));
+  }
   const merged=new Map<number,{playerId:number;clubId:string;date:string;attributes:string[]}>();
   for(const gain of saved){const playerId=Number(gain.playerId),attributes=[...new Set<string>((gain.before&&gain.after?trainingStepGains(gain.before,gain.after):gain.attributes||[]) as string[])];merged.set(playerId,{playerId,clubId,date:gain.date,attributes});}
   const report=(await records('team-news')).filter(n=>n.clubId===clubId&&n.title==='Veckans träning är genomförd'&&+new Date(n.date)>cutoff).sort((a,b)=>+new Date(b.date)-+new Date(a.date))[0];
