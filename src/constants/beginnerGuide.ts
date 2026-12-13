@@ -247,7 +247,7 @@ Välj några områden som passar laget i stället för att förvänta dig stora 
 
 Normalnivån är utgångspunkten. Medfödd potential finns i nio nivåer, från långsam utveckling till en världstalang, och ändras inte med åldern. Scoutade talanger har oftare lovande potential.
 
-Besvärjelsen Visa träningspotential avslöjar spelarens potential. Öka träningspotential förbättrar den nuvarande potentialen med 5 procent, men aldrig över 20 procent över normalnivån. Den sista höjningen kan därför bli mindre. När taket är nått går det inte att höja mer; ett sådant försök kostar ingen mana.
+Besvärjelsen Visa träningspotential avslöjar spelarens potential. Öka träningspotential förbättrar spelarens förmåga att tillgodogöra sig träning. När taket är nått går det inte att höja mer; ett sådant försök kostar ingen mana.
 
 Potential ersätter inte matchdeltagande, rätt position eller träningspluppar. Den påverkar hur mycket spelaren får ut av den träning han är berättigad till.`},
  {id:25,group:'Utveckla truppen',title:'Tränare',body:`En tränare är klubbens personal, inte en extra spelare. Tränarens förmåga påverkar bland annat hur mycket träningsutrymme laget får. På tränarsidan kan du jämföra alternativ och se vem som redan är anlitad av en annan klubb.
@@ -341,7 +341,7 @@ Kejsarseriens vinnare får ett Manakluster, det enda sättet att skapa ett nytt 
 
 ## Alla artefakter
 Nedan ser du föremålens verkan. Samma budprinciper som på spelarmarknaden gäller även här.`},
- {id:14,group:'Magi och föremål',title:'Magi och mana',body:`Mana är kraften som behövs för att kasta besvärjelser. Öka träningspotential förbättrar spelarens nuvarande potential med 5 %, upp till högst 20 % över normalnivån. Osaliga andar ger arenans skräck +1 mot motståndarna under den valda matchen. Aura skyddar mot alla nya skador och matchslitage under hela matchen, inte bara det första skadetillfället. Den läker inte gamla skador. Ett blått öga vid spelarens artefakter visar Aura; symbolen syns bara för det egna laget. Aura gäller två spelade seriematcher och kan inte kombineras med drakblod. Den verkar även i vänskaps- och cupmatcher däremellan, utan att de förbrukar någon av seriematcherna. Den valda startmatchen avgör när besvärjelsen börjar verka. Maginivån bestämmer vilka besvärjelser klubben kan använda. Du börjar utan mana på nivå noll och bygger upp verksamheten genom din satsning på magi.
+ {id:14,group:'Magi och föremål',title:'Magi och mana',body:`Mana är kraften som behövs för att kasta besvärjelser. Öka träningspotential förbättrar spelarens potential upp till ett tak. Osaliga andar ger arenans skräck +1 mot motståndarna under den valda matchen. Aura skyddar mot alla nya skador och matchslitage under hela matchen, inte bara det första skadetillfället. Den läker inte gamla skador. Ett blått öga vid spelarens artefakter visar Aura; symbolen syns bara för det egna laget. Aura gäller två spelade seriematcher och kan inte kombineras med drakblod. Den verkar även i vänskaps- och cupmatcher däremellan, utan att de förbrukar någon av seriematcherna. Den valda startmatchen avgör när besvärjelsen börjar verka. Maginivån bestämmer vilka besvärjelser klubben kan använda. Du börjar utan mana på nivå noll och bygger upp verksamheten genom din satsning på magi.
 
 ## Bygg upp magin
 Din satsning jämförs med andra managerstyrda lag. Nivågränserna uppdateras varje söndag. De högre kunskaperna kräver också uthållighet över tid. Mana tillkommer dagligen och kan sparas utan övre gräns.
