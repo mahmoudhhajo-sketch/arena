@@ -119,7 +119,33 @@ export async function releaseMarketPlayers(now:Date){
  await db.transaction(async(tx:any)=>{
   await tx.execute(sql`SELECT pg_advisory_xact_lock(719082)`);
   const [currentWorld]=await tx.select().from(worldState);const wageSeason=currentWorld?.season||1;
-  const allOpen=(await records('auction',tx)).filter(a=>!a.closed&&+new Date(a.endsAt)>+now);
+  const listings=await records('auction',tx);
+  // One release per Stockholm calendar week, inside the existing market lock.
+  const monday=new Date(now.toLocaleDateString('sv-SE',{timeZone:'Europe/Stockholm'})+'T00:00:00Z');
+  monday.setUTCDate(monday.getUTCDate()-(monday.getUTCDay()+6)%7);
+  const batch='inactive-release-'+monday.toISOString().slice(0,10);
+  if(!await record(batch,tx)){
+   const suspended=await records('inactive-wo',tx);
+   const blocked=new Set(listings.filter(a=>!a.closed).map(a=>Number(a.playerId)));
+   const released:number[]=[];
+   for(const flag of suspended){
+    const clubId=flag.id.slice('inactive-wo-'.length);
+    const [club]=await tx.select().from(clubs).where(eq(clubs.id,clubId));
+    if(!club||club.isBot||club.userId!==flag.userId||!(await record('moderation-account-'+flag.userId,tx))?.banned)continue;
+    const pool=(await tx.select().from(players).where(eq(players.clubId,clubId))).filter((p:any)=>p.wage>1500&&!p.isMercenary&&!p.isDeceased&&!blocked.has(p.id));
+    for(let i=0;i<2&&pool.length;i++){
+     const [p]=pool.splice(Math.floor(Math.random()*pool.length),1);
+     const id='auction-'+randomUUID();
+     if(!await record('origin-'+p.id,tx))await put('player-origin','origin-'+p.id,{clubId},tx);
+     await put('imperial-consignment','consignment-'+id,{clubId,playerId:p.id,shirtNumber:p.shirtNumber},tx);
+     await tx.update(players).set({clubId:null,shirtNumber:0}).where(eq(players.id,p.id));
+     const auction={id,playerId:p.id,sellerId:null,price:p.wage*5,bidderId:null,listedAt:now.toISOString(),endsAt:imperialAuctionEnd(now),closed:false};
+     await put('auction',id,auction,tx);listings.push(auction);released.push(p.id);
+    }
+   }
+   if(suspended.length)await put('inactive-release',batch,{released,date:now.toISOString()},tx);
+  }
+  const allOpen=listings.filter(a=>!a.closed&&+new Date(a.endsAt)>+now);
   // One-time promotional releases may temporarily sit above the ordinary
   // supply and disappear naturally when their auctions end.
   let auctions=allOpen.filter(a=>!a.sellerId&&!a.promotional);
