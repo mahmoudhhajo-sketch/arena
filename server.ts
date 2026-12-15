@@ -85,6 +85,7 @@ import { existsSync, unlinkSync } from 'node:fs';
 
 import { createServer as createViteServer } from 'vite';
 
+import { arenaWeeklyCost } from './src/constants/arenas';
 import { db, initializeDatabase, closeDatabase } from './src/db';
 
 import { worldState, clubs, players, matches, shoutboxMessages, tipsetCoupons } from './src/db/schema';
@@ -892,6 +893,19 @@ async function startServer() {
 
   await initializeFeatures();
   await initializeRevision8();await initializeUnreservedBids();await initializeMatchMerit();await initializeRevision13();await initializeRevision14();await initializeRevision15();await initializeRevision16();await initializeRevision17();await initializeRevision18();await initializeRevision19();await initializeRevision20();await initializeRevision21();await initializeRevision22();await initializeRevision23();await initializeRevision24();await initializeRevision25();await initializeRevision26();await initializeRevision27();await initializeRevision28();await initializeRevision29();await initializeRevision30();await initializeRevision31();await initializeRevision32();await initializeRevision34();await initializeRevision35();await initializeRevision36();await initializeRevision37();await initializeRevision38();await initializeRevision39();await initializeAtlasRelease();await initializeRevision105();await initializeSchedule106();
+  // Refresh only the cached running cost. Keep existing bookings and past charges intact.
+  await db.transaction(async tx => {
+    const owners = await tx.select({id:clubs.id,arena:clubs.arena}).from(clubs)
+      .where(sql`${clubs.arena} is not null`).for('update');
+    for (const {id,arena} of owners) {
+      const current = arena as {capacity:number;cost?:number;weeklyRent?:number}|null;
+      if (!current || !(current.capacity > 0)) continue;
+      const weeklyRent = arenaWeeklyCost(current);
+      if (current.weeklyRent !== weeklyRent) {
+        await tx.update(clubs).set({arena:{...current,weeklyRent}}).where(eq(clubs.id,id));
+      }
+    }
+  });
 
   });
   await applyForfeits();
