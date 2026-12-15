@@ -14,7 +14,11 @@ export function simulateImperialGames(players:Player[], seed:number, legendIds:S
  const score=(p:Player,weights:Record<string,number>)=>{const a=imperialAttributes(p);return Object.entries(weights).reduce((s,[k,w])=>s+(a as any)[k]*w,0)};
  const names=new Map<number,string>();const identity=(p:Player)=>({id:p.id,name:names.get(p.id)||p.name,clubId:p.clubId,race:p.race});const champion=(p:Player,event:string)=>{if(!legendIds.has(p.id)&&!names.has(p.id))names.set(p.id,p.name+' '+legendName(event,seed));return {...identity(p),legendName:names.has(p.id)?names.get(p.id)!.slice(p.name.length+1):''}};
  return {seed,entrants:entrants.length,competitions:events.map(event=>{
-  const ranked=entrants.map(p=>({p,score:event.name==='Tvekamp'?score(p,event.weights as any):imperialResult(p,event.name)})).sort((a,b)=>event.name==='Snabbhet'?a.score-b.score||a.p.id-b.p.id:b.score-a.score||a.p.id-b.p.id);
+  // Rank on the unrounded discipline value, even when the displayed scores coincide.
+  const ranked=entrants.map(p=>{
+   const exact=score(p,event.weights as Record<string,number>);
+   return {p,exact,score:event.name==='Tvekamp'?exact:imperialResult(p,event.name)};
+  }).sort((a,b)=>b.exact-a.exact||a.p.id-b.p.id);
   const rounds:any[]=[];const duelWins=new Map<number,number>();
   if(event.name==='Tvekamp'){
    let field=ranked.map(x=>x.p);
