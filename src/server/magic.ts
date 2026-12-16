@@ -3,26 +3,26 @@ import {ARTIFACTS} from '../constants/market';
 import {potentialDescription} from '../engine/trainingPotential';
 import {trainingPotential} from '../engine/calendar';
 import {weeklyMagicThresholds} from './magicPrices';
-import {earnedMagicLevel,regenerateMana} from '../engine/magicEconomy';
+import {magicProgress,earnedMagicLevel,regenerateMana} from '../engine/magicEconomy';
 import {Express} from 'express';import {db} from '../db';import {clubs,players,worldState,gameRecords} from '../db/schema';import {eq} from 'drizzle-orm';import {record,put,records} from './records';import {SPELLS,spellById,activeSpells,spellAvailableToRace,TEMPORARY_FORGE_ITEMS,hasDragonBlood} from '../constants/spells';
 async function hasStaff(id:string,tx:any=db){return (await records('artifact-item',tx)).some(i=>i.clubId===id&&i.artifactId==='moon-staff'&&!i.listed&&i.expiresAt&&+new Date(i.expiresAt)>Date.now())}
 export function registerMagic(app:Express){
  const route=(m:'get'|'post',path:string,fn:(r:any)=>Promise<any>)=>app[m](path,async(req,res)=>{try{res.json(await fn(req))}catch(e:any){res.status(400).json({error:e.message})}});
  route('get','/api/magic-state/:clubId',async req=>db.transaction(async(tx:any)=>{
  const [club]=await tx.select().from(clubs).where(eq(clubs.id,req.params.clubId)).for('update');if(!club)throw Error('Laget saknas');
- const thresholds=await weeklyMagicThresholds(club.id,tx),premiumWeeks=(await record('magic-progress-'+club.id,tx))?.weeks||0;
+ const thresholds=await weeklyMagicThresholds(club.id,tx),{weeks:premiumWeeks,graceUntil}=magicProgress(await record('magic-progress-'+club.id,tx),club.magicInvestment,thresholds.level3,Date.now());
  const level=earnedMagicLevel(club.magicInvestment,thresholds,premiumWeeks),state=regenerateMana(await record('mana-'+club.id,tx),club.magicInvestment,level,thresholds.reference);
  await put('mana','mana-'+club.id,state,tx);
  const staff=await hasStaff(club.id,tx),[world]=await tx.select().from(worldState),squad=await tx.select().from(players).where(eq(players.clubId,club.id));
  const antimagicUsed=!!await record('antimagic-used-'+club.id+'-'+world.season,tx);
  const usedSpells=(await records('season-spell',tx)).filter(s=>s.clubId===club.id&&s.season===world.season).map(s=>s.spellId||'antimagic');
  const potentials=new Map((await records('training-potential',tx)).map(s=>[s.playerId,s.value]));const revealed=new Set((await records('potential-revealed',tx)).filter(s=>s.clubId===club.id).map(s=>s.playerId));const potentialStart=await record('training-potential-start',tx);
- const prepared=(await records('match-weather',tx)).filter(s=>s.clubId===club.id).map(s=>({fixtureId:s.fixtureId,spellId:s.spellId}));return {prepared,usedSpells,mana:state.mana,antimagicUsed,level,thresholds,premiumWeeks,staff,spells:SPELLS.filter(s=>spellAvailableToRace(s,club.race,staff)),players:squad.filter((p:any)=>!p.isDeceased).map((p:any)=>({id:p.id,name:p.name,shirtNumber:p.shirtNumber,race:p.race,dragonBlood:hasDragonBlood(p.artifacts),potential:revealed.has(p.id)?potentials.get(p.id)??trainingPotential(p.id,potentialStart?.lastExistingId??Number.MAX_SAFE_INTEGER,potentialStart?.nineLevelStart??Number.MAX_SAFE_INTEGER):null,effects:activeSpells(p.artifacts as string[]).map(s=>s.name)}))};
+ const prepared=(await records('match-weather',tx)).filter(s=>s.clubId===club.id).map(s=>({fixtureId:s.fixtureId,spellId:s.spellId}));return {prepared,usedSpells,mana:state.mana,antimagicUsed,level,thresholds,premiumWeeks,graceUntil,staff,spells:SPELLS.filter(s=>spellAvailableToRace(s,club.race,staff)),players:squad.filter((p:any)=>!p.isDeceased).map((p:any)=>({id:p.id,name:p.name,shirtNumber:p.shirtNumber,race:p.race,dragonBlood:hasDragonBlood(p.artifacts),potential:revealed.has(p.id)?potentials.get(p.id)??trainingPotential(p.id,potentialStart?.lastExistingId??Number.MAX_SAFE_INTEGER,potentialStart?.nineLevelStart??Number.MAX_SAFE_INTEGER):null,effects:activeSpells(p.artifacts as string[]).map(s=>s.name)}))};
  }));
  route('post','/api/magic-cast/:clubId',async req=>db.transaction(async(tx:any)=>{
   const [club]=await tx.select().from(clubs).where(eq(clubs.id,req.params.clubId)).for('update');
   if(!club||club.isBot||(req.arenaUser&&club.userId!==req.arenaUser.userId))throw Error('Laget tillhör inte dig.');
-  const thresholds=await weeklyMagicThresholds(club.id,tx),weeks=(await record('magic-progress-'+club.id,tx))?.weeks||0;
+  const thresholds=await weeklyMagicThresholds(club.id,tx),{weeks}=magicProgress(await record('magic-progress-'+club.id,tx),club.magicInvestment,thresholds.level3,Date.now());
   const level=earnedMagicLevel(club.magicInvestment,thresholds,weeks),state=regenerateMana(await record('mana-'+club.id,tx),club.magicInvestment,level,thresholds.reference);
   const spell=spellById(String(req.body.spellId));if(!spell)throw Error('Besvärjelsen saknas.');
   if(spell.level>level)throw Error('Besvärjelsen kräver maginivå '+spell.level+'.');
@@ -70,5 +70,9 @@ export function registerMagic(app:Express){
   await put('spell-cast',castId,{clubId:club.id,playerId:Number(req.body.playerId)||null,spellId:spell.id,fixtureId:!spell.instant&&!spell.craft?req.body.fixtureId:null,date:now.toISOString()},tx);
   await put('mana','mana-'+club.id,{...state,mana:state.mana-spell.mana},tx);return {success:true,message};
  }));
- route('post','/api/magic/:clubId',async req=>db.transaction(async(tx:any)=>{const [c]=await tx.select().from(clubs).where(eq(clubs.id,req.params.clubId)).for('update');const cost=Number(req.body.cost);if(!c||c.isBot||!Number.isInteger(cost)||cost<0||cost>100000)throw Error('Ange 0–100 000 guld.');const activation=0;if(activation>0&&c.gold<activation)throw Error('För lite guld för att höja satsningen.');if(activation)await put('ledger','magic-activation-'+c.id+'-'+Date.now(),{clubId:c.id,category:'Magisatsning – aktivering',amount:-activation,date:new Date().toISOString()},tx);const thresholds=await weeklyMagicThresholds(c.id,tx),weeks=(await record('magic-progress-'+c.id,tx))?.weeks||0;const previous=regenerateMana(await record('mana-'+c.id,tx),c.magicInvestment,earnedMagicLevel(c.magicInvestment,thresholds,weeks),thresholds.reference);if(cost<thresholds.level3)await put('magic-progress','magic-progress-'+c.id,{weeks:0},tx);await put('mana','mana-'+c.id,regenerateMana(previous,cost,earnedMagicLevel(cost,thresholds,cost<thresholds.level3?0:weeks),thresholds.reference),tx);await tx.update(clubs).set({magicInvestment:cost,gold:c.gold-activation}).where(eq(clubs.id,c.id));return {success:true};}));
+ route('post','/api/magic/:clubId',async req=>db.transaction(async(tx:any)=>{const [c]=await tx.select().from(clubs).where(eq(clubs.id,req.params.clubId)).for('update');const cost=Number(req.body.cost);if(!c||c.isBot||!Number.isInteger(cost)||cost<0||cost>100000)throw Error('Ange 0–100 000 guld.');const activation=0;if(activation>0&&c.gold<activation)throw Error('För lite guld för att höja satsningen.');if(activation)await put('ledger','magic-activation-'+c.id+'-'+Date.now(),{clubId:c.id,category:'Magisatsning – aktivering',amount:-activation,date:new Date().toISOString()},tx);const thresholds=await weeklyMagicThresholds(c.id,tx),now=Date.now();
+ const progress=magicProgress(await record('magic-progress-'+c.id,tx),cost,thresholds.level3,now,'change');
+ await put('magic-progress','magic-progress-'+c.id,progress,tx);
+ await put('mana','mana-'+c.id,regenerateMana(await record('mana-'+c.id,tx),cost,earnedMagicLevel(cost,thresholds,progress.weeks),thresholds.reference,now),tx);
+ await tx.update(clubs).set({magicInvestment:cost,gold:c.gold-activation}).where(eq(clubs.id,c.id));return {success:true};}));
 }

@@ -2,10 +2,27 @@ import {dailyUpdates} from './calendar';
 export function magicThresholds(clubId:string,teams:Array<{id:string;magicInvestment:number}>){const others=teams.filter(c=>c.id!==clubId&&c.magicInvestment>0);const reference=others.length?others.reduce((n,c)=>n+c.magicInvestment,0)/others.length:1000;return {reference:Math.round(reference),level2:Math.ceil(reference*1.25/10)*10,level3:Math.ceil(reference*1.5/10)*10,contributors:others.length};}
 export function earnedMagicLevel(budget:number,thresholds:{level2:number;level3:number},weeks:number){return budget<=0?0:budget>=thresholds.level3&&weeks>=6?3:budget>=thresholds.level2?2:1}
 
-// Daily income is bounded; saved mana has no storage limit.
+
+type Progress = {weeks?:number; graceUntil?:number|null; lastPayment?:string};
+export function magicProgress(p:Progress|null|undefined,budget:number,minimum:number,at:number,action:'daily'|'change'|'paid'|'unpaid'='daily'){
+ let weeks=p?.weeks||0, graceUntil=p?.graceUntil??null;
+ const qualifies=budget>=minimum;
+ if(graceUntil!==null && at>=graceUntil){
+   weeks=0;
+   graceUntil=null;
+ }
+ if(weeks>=6){
+   graceUntil=qualifies?null:graceUntil??at+7*86400000;
+ }
+ if(action==='paid' && qualifies) weeks++;
+ else if(graceUntil===null && (action==='unpaid'||(!qualifies && action!=='daily'))) weeks=0;
+ return {...p,weeks,graceUntil};
+}
+
 export function manaPlan(budget:number,level:number,reference:number,now=Date.now()){
  const ratio=Math.max(0,budget)/Math.max(1,reference);
- const dailyGain=level<=0||budget<=0?0:Math.round(Math.min(24,[0,6,9,12][level]*Math.min(2,ratio))*10)/10;
+ const effective=ratio<=2?ratio:2+0.25*Math.log1p(ratio-2);
+ const dailyGain=level<=0||budget<=0?0:[0,6,9,12][level]*effective;
  return {dailyGain:dailyGain*manaGrowthFactor(now)};
 }
 

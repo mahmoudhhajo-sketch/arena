@@ -341,10 +341,12 @@ Kejsarseriens vinnare får ett Manakluster, det enda sättet att skapa ett nytt 
 
 ## Alla artefakter
 Nedan ser du föremålens verkan. Samma budprinciper som på spelarmarknaden gäller även här.`},
- {id:14,group:'Magi och föremål',title:'Magi och mana',body:`Mana är kraften som behövs för att kasta besvärjelser. Öka träningspotential förbättrar spelarens potential upp till ett tak. Osaliga andar ger arenans skräck +1 mot motståndarna under den valda matchen. Aura skyddar mot alla nya skador och matchslitage under hela matchen, inte bara det första skadetillfället. Den läker inte gamla skador. Ett blått öga vid spelarens artefakter visar Aura; symbolen syns bara för det egna laget. Aura gäller två spelade seriematcher och kan inte kombineras med drakblod. Den verkar även i vänskaps- och cupmatcher däremellan, utan att de förbrukar någon av seriematcherna. Den valda startmatchen avgör när besvärjelsen börjar verka. Maginivån bestämmer vilka besvärjelser klubben kan använda. Du börjar utan mana på nivå noll och bygger upp verksamheten genom din satsning på magi.
+ {id:14,group:'Magi och föremål',title:'Magi och mana',body:`Mana är kraften som behövs för att kasta besvärjelser. Öka träningspotential förbättrar spelarens potential upp till ett tak. Osaliga andar ger arenans skräck +1 mot motståndarna under den valda matchen. Aura skyddar mot alla nya skador och matchslitage under hela matchen. Siicus tatueringar kan inte skrämma en spelare med aktiv Aura från planen. Den läker inte gamla skador. Ett blått öga vid spelarens artefakter visar Aura; symbolen syns bara för det egna laget. Aura gäller två spelade seriematcher och kan inte kombineras med drakblod. Den verkar även i vänskaps- och cupmatcher däremellan, utan att de förbrukar någon av seriematcherna. Den valda startmatchen avgör när besvärjelsen börjar verka. Maginivån bestämmer vilka besvärjelser klubben kan använda. Du börjar utan mana på nivå noll och bygger upp verksamheten genom din satsning på magi.
 
 ## Bygg upp magin
-Din satsning jämförs med andra managerstyrda lag. Nivågränserna uppdateras varje söndag. De högre kunskaperna kräver också uthållighet över tid. Mana tillkommer dagligen och kan sparas utan övre gräns.
+Din satsning jämförs med andra managerstyrda lag. Nivågränserna uppdateras varje söndag. För att nå nivå 3 första gången behöver du klara gränsen vid sex veckobetalningar i följd. Om satsningen sedan hamnar under gränsen gäller den lägre nivån. Når du gränsen igen inom sju dygn får du tillbaka nivå 3 direkt. Därefter behöver du kvalificera dig på nytt.
+
+En högre satsning ger alltid mer mana på samma nivå. Vid stora satsningar ger varje extra guld allt mindre tillbaka. Mana tillkommer dagligen och kan sparas utan övre gräns.
 
 Kostnaden byggs upp efter den satsning du faktiskt haft under dagarna. Att sänka budgeten precis före veckans betalning tar inte bort det du redan har använt.
 

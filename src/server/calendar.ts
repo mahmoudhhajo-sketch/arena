@@ -5,7 +5,7 @@ import {arenaTrainingFactor} from '../engine/arenaFacilities';
 import {deliverLaboratory} from './arenaFacilities';
 import {expireCoaches} from './coachContracts';
 import {weeklyMagicThresholds,refreshMagicPrices} from './magicPrices';
-import {earnedMagicLevel,regenerateMana} from '../engine/magicEconomy';
+import {magicProgress,earnedMagicLevel,regenerateMana} from '../engine/magicEconomy';
 import {db} from '../db';
 import {clubs,players,worldState} from '../db/schema';
 import {eq,sql} from 'drizzle-orm';
@@ -71,7 +71,7 @@ export async function advanceCalendar(until:Date){
      // A deployment immediately after the old Sunday debit may move the same
      // bill to Monday. Do not count that paid premium week twice.
      const alreadyCounted=progress?.lastPayment&&+at-+new Date(progress.lastPayment)<2*86400000;
-     await put('magic-progress','magic-progress-'+c.id,{weeks:alreadyCounted?(progress?.weeks||0):qualified?(progress?.weeks||0)+1:0,lastPayment:at.toISOString(),premium:thresholds.level3,paid:c.magicInvestment},tx);
+     await put('magic-progress','magic-progress-'+c.id,{...magicProgress(progress,c.magicInvestment,thresholds.level3,+at,alreadyCounted?'daily':qualified?'paid':'unpaid'),lastPayment:at.toISOString(),premium:thresholds.level3,paid:c.magicInvestment},tx);
      await tx.update(clubs).set({gold:sql`${clubs.gold}-${total}`}).where(eq(clubs.id,c.id));
      for(const [category,amount] of costs)if(amount)await put('ledger','week-'+at.toISOString()+'-'+c.id+'-'+category,{clubId:c.id,category,amount:-amount,date:at.toISOString()},tx);
      await put('magic-billing','magic-billing-'+c.id,{clubId:c.id,accrued:0,updatedAt:at.toISOString(),lastPaid:magicCost},tx);
@@ -83,7 +83,9 @@ export async function advanceCalendar(until:Date){
    for(const snapshot of all){
     const [c]=await tx.select().from(clubs).where(eq(clubs.id,snapshot.id)).for('update');
     if(c.createdAt>at)continue;
-    const thresholds=await weeklyMagicThresholds(c.id,tx),progress=await record('magic-progress-'+c.id,tx);
+    const thresholds=await weeklyMagicThresholds(c.id,tx),saved=await record('magic-progress-'+c.id,tx);
+    const progress=magicProgress(saved,c.magicInvestment,thresholds.level3,+at);
+    if((saved?.graceUntil??null)!==progress.graceUntil)await put('magic-progress','magic-progress-'+c.id,progress,tx);
     const state=regenerateMana(await record('mana-'+c.id,tx),c.magicInvestment,earnedMagicLevel(c.magicInvestment,thresholds,progress?.weeks||0),thresholds.reference,+at);
     state.mana+=manaStoneIncome(manaArtifacts,c.id,+at);
     await put('mana','mana-'+c.id,state,tx);

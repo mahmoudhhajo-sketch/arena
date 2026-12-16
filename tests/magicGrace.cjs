@@ -1,0 +1,22 @@
+const fs=require('fs'),ts=require('typescript'),assert=require('node:assert/strict');process.env.LOCAL_DB_DIR=':memory:';process.env.DATABASE_URL='';process.env.SQL_HOST='';process.env.RAILWAY_ENVIRONMENT='';require.extensions['.ts']=(m,p)=>m._compile(ts.transpileModule(fs.readFileSync(p,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,esModuleInterop:true}}).outputText,p);
+const {magicProgress, manaPlan, earnedMagicLevel}=require('../src/engine/magicEconomy');
+const day=86400000, t=Date.parse('2026-12-13T05:00Z');
+const gain=n=>manaPlan(n,3,10000,t).dailyGain;
+assert.equal(gain(20000),18);
+assert(gain(100000)>gain(99999));
+assert(gain(30000)-gain(20000)>gain(40000)-gain(30000));
+const start=magicProgress({weeks:6},14000,15000,t);
+assert.equal(start.graceUntil,t+7*day);
+const monday=magicProgress(start,14000,15000,t+day,'unpaid');
+const lowered=magicProgress(monday,0,15000,t+3*day,'change');
+assert.equal(lowered.graceUntil,start.graceUntil);
+const levels={level3:15000,level2:12500};
+assert.equal(earnedMagicLevel(14000,levels,monday.weeks),2);
+const back=magicProgress(lowered,15000,15000,t+7*day-1,'change');
+assert.equal(back.graceUntil,null);
+assert.equal(earnedMagicLevel(15000,levels,back.weeks),3);
+assert.equal(magicProgress(lowered,15000,15000,t+7*day,'change').weeks,0);
+assert.equal(magicProgress(lowered,0,15000,t+8*day).graceUntil,null);
+assert.equal(magicProgress({weeks:5},14000,15000,t,'change').weeks,0);
+assert.equal(magicProgress({weeks:5},15000,15000,t,'paid').weeks,6);
+console.log('magic grace OK')
