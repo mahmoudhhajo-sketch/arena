@@ -73,7 +73,7 @@ import {randomUUID} from 'node:crypto';
 
 import express from 'express';
 
-import {arenaConfig} from './src/constants/arenas';
+import {arenaConfig,arenaBuildCharge,MIN_ARENA_SEATS} from './src/constants/arenas';
 
 import {validateLineup} from './src/engine/lineup';
 
@@ -536,6 +536,7 @@ app.post('/api/clubs/:clubId/arena', async (req, res) => {
 
     if (!supplied?.name?.trim() || supplied.name.length>80) return res.status(400).json({error:'Ange ett arenanamn.'});
 
+    if(!Number.isInteger(supplied.capacity)||supplied.capacity<MIN_ARENA_SEATS) return res.status(400).json({error:'Arenan måste ha minst 15 000 platser.'});
     const arena=arenaConfig(supplied.name,supplied.landscape,supplied.underlag,supplied.typeDescription,supplied.capacity,supplied.additions||[]);
     if(supplied.rentalPrice!==undefined&&(!Number.isInteger(supplied.rentalPrice)||supplied.rentalPrice<0||supplied.rentalPrice>1000000)) return res.status(400).json({error:'Ange ett uthyrningspris mellan 0 och 1 000 000 guld.'});
 
@@ -543,15 +544,17 @@ app.post('/api/clubs/:clubId/arena', async (req, res) => {
 
       const [club]=await tx.select().from(clubs).where(eq(clubs.id,clubId)).for('update');
 
-      if(!club||club.gold<arena.cost) throw Error('Otillräckligt med guld.');
+      if(!club) throw Error('Laget saknas.');
+      const charge=arenaBuildCharge(club.arena,arena);
+      if(charge>0 && club.gold<charge) throw Error('Otillräckligt med guld.');
       const rentalPrice=supplied.rentalPrice??club.arena?.rentalPrice;
       if(rentalPrice!==undefined) arena.rentalPrice=rentalPrice;
 
-      await tx.update(clubs).set({arena,gold:club.gold-arena.cost}).where(eq(clubs.id,clubId));
+      await tx.update(clubs).set({arena,gold:club.gold-charge}).where(eq(clubs.id,clubId));
 
-        await put('ledger','arena-'+randomUUID(),{clubId,category:'Arenabygge',amount:-arena.cost,date:new Date().toISOString()},tx);
+        if(charge>0) await put('ledger','arena-'+randomUUID(),{clubId,category:'Arenabygge',amount:-charge,date:new Date().toISOString()},tx);
 
-      return club.gold-arena.cost;
+      return club.gold-charge;
 
     });
 
