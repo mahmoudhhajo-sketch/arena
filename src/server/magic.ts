@@ -4,7 +4,7 @@ import {potentialDescription} from '../engine/trainingPotential';
 import {trainingPotential} from '../engine/calendar';
 import {weeklyMagicThresholds} from './magicPrices';
 import {magicProgress,earnedMagicLevel,regenerateMana} from '../engine/magicEconomy';
-import {Express} from 'express';import {db} from '../db';import {clubs,players,worldState,gameRecords} from '../db/schema';import {eq} from 'drizzle-orm';import {record,put,records} from './records';import {SPELLS,spellById,activeSpells,spellAvailableToRace,TEMPORARY_FORGE_ITEMS,hasDragonBlood} from '../constants/spells';
+import {Express} from 'express';import {db} from '../db';import {clubs,players,worldState,gameRecords} from '../db/schema';import {eq} from 'drizzle-orm';import {record,put,records} from './records';import {spellFixtureError,SPELLS,activeSpells,spellAvailableToRace,TEMPORARY_FORGE_ITEMS,hasDragonBlood} from '../constants/spells';
 async function hasStaff(id:string,tx:any=db){return (await records('artifact-item',tx)).some(i=>i.clubId===id&&i.artifactId==='moon-staff'&&!i.listed&&i.expiresAt&&+new Date(i.expiresAt)>Date.now())}
 export function registerMagic(app:Express){
  const route=(m:'get'|'post',path:string,fn:(r:any)=>Promise<any>)=>app[m](path,async(req,res)=>{try{res.json(await fn(req))}catch(e:any){res.status(400).json({error:e.message})}});
@@ -24,7 +24,7 @@ export function registerMagic(app:Express){
   if(!club||club.isBot||(req.arenaUser&&club.userId!==req.arenaUser.userId))throw Error('Laget tillhör inte dig.');
   const thresholds=await weeklyMagicThresholds(club.id,tx),{weeks}=magicProgress(await record('magic-progress-'+club.id,tx),club.magicInvestment,thresholds.level3,Date.now());
   const level=earnedMagicLevel(club.magicInvestment,thresholds,weeks),state=regenerateMana(await record('mana-'+club.id,tx),club.magicInvestment,level,thresholds.reference);
-  const spell=spellById(String(req.body.spellId));if(!spell)throw Error('Besvärjelsen saknas.');
+  const spell=SPELLS.find(s=>s.id===req.body.spellId);if(!spell)throw Error('Besvärjelsen saknas.');
   if(spell.level>level)throw Error('Besvärjelsen kräver maginivå '+spell.level+'.');
   if(!spellAvailableToRace(spell,club.race,await hasStaff(club.id,tx)))throw Error('Besvärjelsen kräver en aktiv Sae Isums stav.');
   if(state.mana<spell.mana)throw Error('För lite mana.');
@@ -40,8 +40,12 @@ export function registerMagic(app:Express){
    if(await record('loan-charm-'+club.id,tx))throw Error('Laget har redan en förberedelse för nästa lån.');
    await put('loan-charm','loan-charm-'+club.id,{clubId:club.id,discount:.15},tx);message='Nästa låns räntedel blir lägre.';
   }else{
-   let fixture:any;
-   if(!spell.instant){const [stored]=await tx.select().from(gameRecords).where(eq(gameRecords.id,String(req.body.fixtureId)));fixture=stored?{id:stored.id,...stored.payload as any}:null;if(!fixture||!['fixture','friendly-fixture','cup-fixture'].includes(stored.kind)||![fixture.homeId,fixture.awayId].includes(club.id)||fixture.played||!Number.isFinite(+new Date(fixture.date))||Date.now()>=+new Date(fixture.date))throw Error('Välj en kommande match som ditt lag deltar i.');}
+   let fixture:any,storedFriendly=false;
+   if(!spell.instant){const [stored]=await tx.select().from(gameRecords).where(eq(gameRecords.id,String(req.body.fixtureId)));storedFriendly=stored?.kind==='friendly-fixture';fixture=stored?{id:stored.id,...stored.payload as any}:null;if(!fixture||!['fixture','friendly-fixture','cup-fixture'].includes(stored.kind)||![fixture.homeId,fixture.awayId].includes(club.id)||fixture.played||!Number.isFinite(+new Date(fixture.date))||Date.now()>=+new Date(fixture.date))throw Error('Välj en kommande match som ditt lag deltar i.');}
+   if(fixture){
+    const reason=spellFixtureError(spell.id,club.id,{...fixture,friendly:fixture.friendly||storedFriendly});
+    if(reason)throw Error(reason);
+   }
    if(spell.matchEffect){
     const key=spell.id==='antimagic'?'ward-'+fixture.id:'match-magic-'+fixture.id+'-'+club.id+'-'+spell.id;
     if(await record(key,tx))throw Error('Besvärjelsen är redan förberedd för matchen.');

@@ -112,7 +112,7 @@ export function simulateMatch(
   const rng = new SeededRNG(seed);
   const magicProtectionUsed=new Map<string,number>();
 
-  const weather = weatherInput ? structuredClone(weatherInput) : {
+  const weather:NonNullable<typeof weatherInput> = weatherInput ? structuredClone(weatherInput) : {
     temp: 6 + rng.nextInt(-3, 14),
     condition: rng.next() > 0.6 ? 'Regn' : rng.next() > 0.3 ? 'Molnigt' : 'Klart',
     wind: rng.nextInt(1, 8),
@@ -547,7 +547,7 @@ export function simulateMatch(
       // their larger attacking contribution through the nearby side baskets.
       const positionFactor=wantsBasket?basketPositionFactor:[1.55,.62,.16,.03][formationRow];
       const ballCarrier=decisionHolder;
-      const availableFinisher=attackSquad.active.filter(p=>p!==ballCarrier&&p.slotKey[0]==='0'&&distance(p,ballRow,ballCol)<=1&&!chainBlocksPass(!!weatherInput?.chainsBlocked,period,possession,ballRow,ballCol,p.fieldRow,p.fieldCol))
+      const availableFinisher=attackSquad.active.filter(p=>p!==ballCarrier&&p.slotKey[0]==='0'&&distance(p,ballRow,ballCol)<=1&&!chainBlocksPass(!!weather.chainsBlocked,period,possession,ballRow,ballCol,p.fieldRow,p.fieldCol))
         .reduce((best,p)=>Math.max(best,(skill(p,'skott')+.35)/(1+pressure(defendSquad.active,p.fieldRow,p.fieldCol)*.08)),0);
       const ownFinish=(skill(ballCarrier,'skott')+.35)/(1+pressure(defendSquad.active,ballRow,ballCol)*.08);
       // A midfielder can still finish, but usually serves an equally good, nearby forward.
@@ -741,7 +741,7 @@ export function simulateMatch(
       const actor=attackSquad.active.find(p=>p.player.id===ballHolder)||choose(attackSquad.active,ballRow,ballCol);
       const runBias=tactics?.uppspel==='Löpning'?.66:tactics?.uppspel==='Passning'?.34:.5;
       // At the end line, look for a forward instead of repeatedly running into the boundary.
-      const forwardOutlet=(inAttackingThird||isMidfield)&&actor.slotKey[0]!=='0'&&attackSquad.active.some(p=>p!==actor&&p.slotKey[0]==='0'&&distance(p,ballRow,ballCol)<=1&&!chainBlocksPass(!!weatherInput?.chainsBlocked,period,possession,ballRow,ballCol,p.fieldRow,p.fieldCol));
+      const forwardOutlet=(inAttackingThird||isMidfield)&&actor.slotKey[0]!=='0'&&attackSquad.active.some(p=>p!==actor&&p.slotKey[0]==='0'&&distance(p,ballRow,ballCol)<=1&&!chainBlocksPass(!!weather.chainsBlocked,period,possession,ballRow,ballCol,p.fieldRow,p.fieldCol));
       const prefersRun = rng.next()<Math.max(.2,Math.min(.8,runBias+(skill(actor,'snabbhet')-skill(actor,'passning'))*.015-pressure(defendSquad.active,ballRow,ballCol)*.008))*(forwardOutlet?.45:1);
       if (prefersRun) {
         // Run action (Löpning)
@@ -794,7 +794,7 @@ export function simulateMatch(
         // Pass action (Passning)
         attackStats.passningar.antal++;
         const passer = actor;
-        const desiredCol=lane(possession,ballRow),allReceivers=attackSquad.active.filter(p=>p!==passer&&!chainBlocksPass(!!weatherInput?.chainsBlocked,period,possession,ballRow,ballCol,p.fieldRow,p.fieldCol));
+        const desiredCol=lane(possession,ballRow),allReceivers=attackSquad.active.filter(p=>p!==passer&&!chainBlocksPass(!!weather.chainsBlocked,period,possession,ballRow,ballCol,p.fieldRow,p.fieldCol));
         const near=allReceivers.filter(p=>distance(p,ballRow,ballCol)<=1||(isMidfield&&p.slotKey.startsWith('0-')&&distance(p,ballRow,ballCol)<=2)),pool=near.length&&rng.next()<.88?near:allReceivers;
         const passerFormationRow=passer.slotKey==='goal'?3:Number(passer.slotKey[0]);
         const receiver=pool.length?pickWeighted(pool,pool.map(p=>{

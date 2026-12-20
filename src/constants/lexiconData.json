@@ -5301,7 +5301,7 @@
         }
       ]
     ],
-    "notice": "I dagens Arenan: Ger en spelare ökad tuffhet under den valda matchen. Maginivå 3 · 60 mana."
+    "notice": "I dagens Arenan: Ger en spelare ökad tuffhet under den valda matchen. Maginivå 3 · 35 mana."
   },
   {
     "title": "Miltrand",
@@ -6435,7 +6435,7 @@
     ]
   },
   {
-    "title": "Regndans",
+    "title": "Regnkall",
     "paragraphs": [
       [
         {
@@ -6457,7 +6457,7 @@
         }
       ]
     ],
-    "notice": "I dagens Arenan: Kallar regn över den valda matchen. Maginivå 1 · 5 mana."
+    "notice": "I dagens Arenan: Kallar regn över den valda matchen. Maginivå 1 · 16 mana."
   },
   {
     "title": "Poängberäkning",
@@ -9016,7 +9016,7 @@
         }
       ]
     ],
-    "notice": "I dagens Arenan: Avslöjar en egen spelares träningspotential för lagets ägare. Maginivå 3 · 40 mana."
+    "notice": "I dagens Arenan: Avslöjar en egen spelares träningspotential för lagets ägare. Maginivå 3 · 20 mana."
   },
   {
     "title": "Vium",

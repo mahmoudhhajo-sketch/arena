@@ -1,3 +1,4 @@
+import {NEWS_SENDERS} from '../constants/newsSenders';
 import {registerDeviceAudit} from './deviceAudit';
 import {registerAccessAudit} from './accessAudit';
 import {venueCatalog} from '../constants/venues';
@@ -49,8 +50,10 @@ export function registerAdministration(app:Express){
     if(venue.id.startsWith('club-')){const clubId=venue.id.slice(5);const [owner]=await tx.select().from(clubs).where(eq(clubs.id,clubId)).for('update');if(!owner?.arena)throw Error('Arenan saknas.');if(values.hometown!==owner.hometown)throw Error('Klubbens arena måste ligga i lagets hemort.');await tx.update(clubs).set({arena:{...owner.arena,...values,typeDescription:owner.arena.typeDescription,landscape:owner.arena.landscape,loreDescription:values.typeDescription,loreLandscape:values.landscape,bookingPrice:undefined,rentalPrice:values.bookingPrice} as any}).where(eq(clubs.id,clubId));}
     else await put('venue-edit','venue-edit-'+venue.id,after,tx);
    }else if(action==='news-publish'){
+    const sender=req.body.sender===undefined?NEWS_SENDERS[0]:req.body.sender;
+    if(!NEWS_SENDERS.includes(sender))throw Error('Välj en giltig avsändare.');
     const title=boundedText(req.body.title,3,160),body=boundedText(req.body.body,10,20000);const [world]=await tx.select().from(worldState);
-    after={title,body:body.split(/\n\s*\n/),sender:'Spelledningen',season:world.season,date:new Date().toISOString(),authorId:req.arenaUser.userId};
+    after={title,body:body.split(/\n\s*\n/),sender,season:world.season,date:new Date().toISOString(),authorId:req.arenaUser.userId};
     await put('official-news','official-admin-'+requestId,after,tx);
    }else if(action==='club-name'||action==='club-gold'||action==='club-rebuild'){
     const [c]=await tx.select().from(clubs).where(eq(clubs.id,String(target))).for('update');if(!c)throw Error('Laget saknas.');

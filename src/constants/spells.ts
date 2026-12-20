@@ -6,8 +6,7 @@ export const SPELLS:Spell[]=[
 {"id": "brew-herbs", "name": "Örtbrygd", "race": "elf", "level": 2, "mana": 40, "hours": 0, "cooldown": 0, "bonus": {}, "description": "Framställer en örtbrygd i klubbens förråd.", "craft": "herbal-brew"},
 {"id": "druid-song", "name": "Druidens sång", "race": "elf", "level": 3, "mana": 100, "hours": 0, "cooldown": 0, "bonus": {}, "description": "Låter gräs växa över planen under den valda matchen. Nimonimbus kan inte förändras.", "matchEffect": "grass"},
 {"id": "herbal-cure", "name": "Niilimbuurs Örtkur", "race": "elf", "level": 3, "mana": 170, "hours": 0, "cooldown": 0, "bonus": {}, "description": "Lindrar en egen spelares bestående matchslitage något.", "instant": "repair"},
-{"id": "public-favor", "name": "Folkets gunst", "race": "human", "level": 1, "mana": 25, "hours": 0, "cooldown": 0, "bonus": {}, "description": "Lockar fler åskådare till den valda matchen. Vänskapsmatcher spelas fortfarande utan publik.", "matchEffect": "crowd"},
-{"id": "rain-dance", "name": "Regndans", "race": "human", "level": 1, "mana": 5, "hours": 0, "cooldown": 0, "bonus": {}, "description": "Kallar regn över den valda matchen.", "matchEffect": "rain", "allowedRaces": ["human", "dwarf"]},
+{"id": "public-favor", "name": "Folkets gunst", "race": "human", "level": 1, "mana": 25, "hours": 0, "cooldown": 0, "bonus": {}, "description": "Lockar fler åskådare till en hemmamatch i serien eller cupen. Kan inte användas på neutral plan eller i vänskapsmatcher.", "matchEffect": "crowd"},
 {"id": "loan-charm", "name": "Lånehaj", "race": "human", "level": 2, "mana": 60, "hours": 0, "cooldown": 0, "bonus": {}, "description": "Minskar räntedelen av lagets nästa lån. Själva lånebeloppet ändras inte.", "instant": "loan"},
 {"id": "focus", "name": "Fokus", "race": "human", "level": 2, "mana": 50, "hours": 0, "cooldown": 0, "bonus": {"malvakt": 2, "speluppfattning": 1}, "description": "Skärper en spelares målvaktsspel och speluppfattning under den valda matchen."},
 {"id": "commander", "name": "Fältherre", "race": "human", "level": 2, "mana": 38, "hours": 0, "cooldown": 0, "bonus": {"passning": 1, "markering": 1}, "description": "Stärker passningar och markering under den valda matchen."},
@@ -27,8 +26,8 @@ export const SPELLS:Spell[]=[
 {"id": "ghorbutzz-curse", "name": "Ghorbutzz förbannelse", "race": "orc", "level": 3, "mana": 50, "hours": 0, "cooldown": 0, "bonus": {}, "description": "Förvärrar nya skador hos båda lagen under den valda matchen.", "matchEffect": "all-injuries"},
 {"id": "siicus-tattoos", "name": "Siicus tatueringar", "race": "orc", "level": 3, "mana": 170, "hours": 0, "cooldown": 0, "bonus": {}, "description": "Framställer förtrollade tatueringar som kan skrämma otuffa motståndare.", "craft": "siicus-tattoos"},
 {"id": "heal", "name": "Hela", "race": "elf", "level": 3, "mana": 15, "hours": 0, "cooldown": 0, "bonus": {}, "description": "Läker ett aktuellt skadekors hos en egen spelare. Bestående slitage påverkas inte.", "instant": "heal"},
-{"id": "reveal-potential", "name": "Visa Träningspotential", "race": "human", "level": 3, "mana": 40, "hours": 0, "cooldown": 0, "bonus": {}, "description": "Avslöjar en egen spelares träningspotential för lagets ägare.", "instant": "reveal"},
-{"id": "metal-armor", "name": "Metallbrynja", "race": "dwarf", "level": 3, "mana": 60, "hours": 0, "cooldown": 0, "bonus": {"tuffhet": 2}, "description": "Ger en spelare ökad tuffhet under den valda matchen."},
+{"id": "reveal-potential", "name": "Visa Träningspotential", "race": "human", "level": 3, "mana": 20, "hours": 0, "cooldown": 0, "bonus": {}, "description": "Avslöjar en egen spelares träningspotential för lagets ägare.", "instant": "reveal"},
+{"id": "metal-armor", "name": "Metallbrynja", "race": "dwarf", "level": 3, "mana": 35, "hours": 0, "cooldown": 0, "bonus": {"tuffhet": 2}, "description": "Ger en spelare ökad tuffhet under den valda matchen."},
 {"id": "oggmorph", "name": "Oggmorph", "race": "elf", "level": 3, "mana": 90, "hours": 0, "cooldown": 0, "bonus": {}, "description": "Förvandlar en slumpmässig motståndare under den valda matchen: raseri och snabbhet väcks medan tålighet och andra färdigheter försvagas.", "matchEffect": "oggmorph", "attributeSet": {"aggressivitet": 16, "tuffhet": 0, "snabbhet": 16}},
 {"id": "bloodlust", "name": "Blodlust", "race": "orc", "level": 2, "mana": 30, "hours": 0, "cooldown": 0, "bonus": {"aggressivitet": 4}, "description": "Väcker en spelares aggressivitet under den valda matchen."},
 {"id": "dambrand-sight", "name": "Dambrands Sikte", "race": "dwarf", "level": 2, "mana": 32, "hours": 0, "cooldown": 0, "bonus": {"skott": 2}, "description": "Skärper en spelares skott under den valda matchen."},
@@ -50,8 +49,6 @@ export const SPELLS:Spell[]=[
  {id:'raincall',name:'Regnkall',race:'elf',level:1,mana:16,hours:24,cooldown:48,description:'Kallar regn över en kommande match. Det hala underlaget försvårar löpningar för båda lagen.',bonus:{},matchEffect:'rain'},
  {id:'mistveil',name:'Dimslöja',race:'elf',level:2,mana:38,hours:24,cooldown:72,description:'Täcker planen med dimma och gör långa skott svårare för båda lagen.',bonus:{},matchEffect:'fog'},
  {id:'sunbreak',name:'Solbräck',race:'human',level:1,mana:16,hours:24,cooldown:48,description:'Skingrar oväder inför en match och ger klart väder.',bonus:{},matchEffect:'clear'},
- {id:'stillwind',name:'Vindstilla',race:'dwarf',level:1,mana:16,hours:24,cooldown:48,description:'Lägger vinden över den kommande matchen. Bollbanorna blir mer förutsägbara.',bonus:{},matchEffect:'wind'},
- {id:'stormcall',name:'Stormrop',race:'orc',level:2,mana:38,hours:24,cooldown:72,description:'Piskar upp hård vind. Båda lagens skott påverkas av kastvindarna.',bonus:{},matchEffect:'wind'},
  {id:'leafwind',name:'Lövvind',race:'elf',level:1,mana:12,hours:24,cooldown:24,description:'En lätt vind ger en spelare snabbare steg under nästa match.',bonus:{"snabbhet": 1}},
  {id:'clear-sight',name:'Klarblick',race:'elf',level:1,mana:14,hours:24,cooldown:24,description:'Skärper en spelares spelförståelse under den valda matchen.',bonus:{"speluppfattning": 1}},
  {id:'barkskin',name:'Barkhud',race:'elf',level:2,mana:35,hours:24,cooldown:48,description:'Gör en spelare tåligare och säkrare i markeringen.',bonus:{tuffhet:1.2,markering:.7}},
@@ -73,7 +70,13 @@ export function activeSpells(artifacts:string[]=[],now=Date.now()){return artifa
 
 export function consumeMatchSpells(artifacts:string[]){return artifacts.flatMap(a=>{if(!a.startsWith('magic:'))return [a];const [tag,id,count]=a.split(':');return Number(count)>1?[tag+':'+id+':'+(Number(count)-1)]:[]})}
 
-export function spellById(id:string){return SPELLS.find(s=>s.id===(/^antimagic-(human|elf|dwarf|orc|goblin|troll)$/.test(id)?'antimagic':id));}
+// Honour spells already paid for and keep old reports readable.
+const retiredSpells:Spell[]=[
+{"id": "rain-dance", "name": "Regndans", "race": "human", "level": 1, "mana": 5, "hours": 0, "cooldown": 0, "bonus": {}, "description": "Kallar regn över den valda matchen.", "matchEffect": "rain", "allowedRaces": ["human", "dwarf"]},
+ {id:'stillwind',name:'Vindstilla',race:'dwarf',level:1,mana:16,hours:24,cooldown:48,description:'Lägger vinden över den kommande matchen. Bollbanorna blir mer förutsägbara.',bonus:{},matchEffect:'wind'},
+ {id:'stormcall',name:'Stormrop',race:'orc',level:2,mana:38,hours:24,cooldown:72,description:'Piskar upp hård vind. Båda lagens skott påverkas av kastvindarna.',bonus:{},matchEffect:'wind'},
+];
+export function spellById(id:string){return retiredSpells.find(s=>s.id===id)??SPELLS.find(s=>s.id===(/^antimagic-(human|elf|dwarf|orc|goblin|troll)$/.test(id)?'antimagic':id));}
 
 // Unbound legacy magic belongs to competitive matches. A newly cast spell starts
 // at its selected fixture. Multi-match spells then span series and friendlies;
@@ -115,4 +118,11 @@ export function consumeSpellProtection(artifacts:string[],used:Map<string,number
 export function temporaryMatchEquipment(artifacts:string[]){
  const result=[...artifacts];for(const token of artifacts){const [tag,id,count,,gear]=token.split(':');if(tag==='magic'&&id==='forge-glow'&&Number(count)>0&&TEMPORARY_FORGE_ITEMS.includes(gear as any)&&!result.includes(gear))result.push(gear);}
  return result;
+}
+
+export function spellFixtureError(id:string,clubId:string,f:{homeId:string;neutral?:boolean;friendly?:boolean}){
+ if(id!=='public-favor')return '';
+ if(f.friendly)return 'Vänskapsmatcher spelas utan publik.';
+ if(f.neutral||f.homeId!==clubId)return 'Folkets gunst kräver en hemmamatch i serien eller cupen.';
+ return '';
 }

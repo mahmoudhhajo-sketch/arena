@@ -145,7 +145,7 @@ const STATIC_COPY:Record<string,string>={
   "copy-f7dac4c57689846e": "Mana tillkommer varje morgon och kan sparas utan tak. Att ändra satsningen ger inte mana direkt.",
   "copy-733bd74e0f074aa1": "Förbered magi",
   "copy-ef6323656377f6f2": "Du har inga kommande matcher att förbereda magi för.",
-  "copy-81b786a9ed4314d6": "Magin börjar i den valda matchen, hemma eller borta.",
+  "copy-81b786a9ed4314d6": "Magin börjar i den valda matchen, hemma eller borta. Folkets gunst kräver en hemmamatch i serien eller cupen och fungerar inte på neutral plan.",
   "copy-00cd63d72cfeb4c5": "Aura gäller i två spelade seriematcher. Vänskaps- och cupmatcher däremellan räknas inte av. Aura kan inte kombineras med drakblod.",
   "copy-761cb89900c24f51": "För Skuggbyte väljer du spelaren som ska ersättas. Reserv 1 i samma ruta tar över inför sista perioden.",
   "copy-06b7f5d5d1319f28": "Arenamagi kräver ingen spelare. Vädermagi påverkar båda lagen; den senast lagda gäller.",

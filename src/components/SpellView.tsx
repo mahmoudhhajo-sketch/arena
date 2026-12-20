@@ -1,7 +1,7 @@
 import {GameText} from './GameText';
 import {potentialDescription} from '../engine/trainingPotential';
 import {ARTIFACTS} from '../constants/market';
-import {TEMPORARY_FORGE_ITEMS} from '../constants/spells';
+import {spellFixtureError,TEMPORARY_FORGE_ITEMS} from '../constants/spells';
 import {comparePlayerNumbers} from '../lib/playerOrder';
 import {EditableText} from './PageTextEditor';
 import {useEffect,useState} from 'react';
@@ -29,7 +29,7 @@ export function SpellView({club,onRefresh}:{club:Club;onRefresh:()=>void}){
  <div className="magic-spell-grid">{data.spells.filter((s:any)=>s.level===level).sort((a:any,b:any)=>a.name.localeCompare(b.name,'sv')).map((s:any)=>{
  const used=data.usedSpells?.includes(s.id)||(s.id==='antimagic'&&data.antimagicUsed),prepared=data.prepared?.some((p:any)=>p.fixtureId===fixtureId&&p.spellId===s.id);
  const player=data.players.find((p:any)=>String(p.id)===target),active=!s.instant&&!s.matchEffect&&!s.craft&&player?.effects?.includes(s.name);
- const reason=prepared?'Redan förberedd för matchen.':active?'Spelaren har redan denna besvärjelse.':level>data.level?'Kräver maginivå '+level:used?'Besvärjelsen är använd denna säsong.':data.mana<s.mana?'För lite mana.':!s.craft&&!s.instant&&!fixture?'Välj match.':!s.craft&&!s.matchEffect&&s.instant!=='loan'&&!player?'Välj spelare.':s.id==='aura'&&player?.dragonBlood?'Kan inte kombineras med drakblod.':s.targetRace&&player&&s.targetRace!==player.race?'Välj en dvärg.':'';
+ const restriction=fixture?spellFixtureError(s.id,club.id,fixture):'';const reason=prepared?'Redan förberedd för matchen.':restriction?restriction:active?'Spelaren har redan denna besvärjelse.':level>data.level?'Kräver maginivå '+level:used?'Besvärjelsen är använd denna säsong.':data.mana<s.mana?'För lite mana.':!s.craft&&!s.instant&&!fixture?'Välj match.':!s.craft&&!s.matchEffect&&s.instant!=='loan'&&!player?'Välj spelare.':s.id==='aura'&&player?.dragonBlood?'Kan inte kombineras med drakblod.':s.targetRace&&player&&s.targetRace!==player.race?'Välj en dvärg.':'';
  return <article className="magic-spell-card" key={s.id}><header><h3>{s.name}</h3><span>{s.mana} mana</span></header><small>{s.craft?'Framställning'+(s.seasonLimit?' · en gång per säsong':''):s.instant?'Verkar direkt':(s.matchEffect?'Arenamagi':'Spelarmagi')+' · '+((s.matches||1)>1?s.matches+' seriematcher':'en match')}</small><p className="magic-spell-description"><GameText text={s.description}/></p>{s.temporaryGear&&<label>Utrustning<select value={gearId} onChange={e=>setGearId(e.target.value)}>{[...TEMPORARY_FORGE_ITEMS].sort((a,b)=>(ARTIFACTS.find(x=>x.id===a)?.name||a).localeCompare(ARTIFACTS.find(x=>x.id===b)?.name||b,'sv')).map(id=><option key={id} value={id}>{ARTIFACTS.find(a=>a.id===id)?.name}</option>)}</select></label>}<footer><button title={reason||s.name} disabled={busy||!!reason} onClick={()=>act('/magic-cast/'+club.id,{spellId:s.id,playerId:Number(target),fixtureId,gearId},s.craft?'Brygden har lagts i ditt förråd.':s.name+' är förberedd för den valda matchen.')}>{prepared||active?'Förberedd':s.craft?'Framställ':s.instant?'Kasta':'Förbered'}</button>{reason&&<span>{reason}</span>}</footer></article>})}</div>
  </section>;
 }
