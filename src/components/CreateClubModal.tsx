@@ -68,8 +68,9 @@ export const CreateClubModal: React.FC<CreateClubModalProps> = ({
               value={clubName}
               onChange={(e) => setClubName(e.target.value)}
               className="w-full bg-white border border-[#9a8871] rounded px-2.5 py-1.5 text-xs font-bold text-stone-900"
-              placeholder="T.ex. Berunias Järnfalkar"
+              placeholder="T.ex. Berunias Järnfalkar YVK"
             />
+            <small className="block mt-1 text-xs text-stone-700">Vi ser gärna att ni använder YVK (Yaraaz Vigil Klubb) i stället för FK, FC eller IF. Ni väljer förstås helt fritt vad laget ska heta!</small>
           </div>
 
           <div className="grid grid-cols-2 gap-3">

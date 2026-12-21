@@ -7,13 +7,30 @@ import {sql} from 'drizzle-orm';
 import {createHash} from 'node:crypto';
 export const gameMailbox='mahmoudhhajo@gmail.com';
 export function mailConfigured(){return !!process.env.GMAIL_APP_PASSWORD||!!(process.env.GMAIL_CLIENT_ID&&process.env.GMAIL_CLIENT_SECRET&&process.env.GMAIL_REFRESH_TOKEN);}
-export async function queueMail(id:string,to:string,subject:string,text:string,tx:any=db,replyTo?:string){
+export async function queueMail(id:string,to:string,subject:string,text:string,tx:any=db,replyTo?:string,html?:string){
  if(await record(id,tx))return;
- await put('mail-outbox',id,{to,subject,text,replyTo,attempts:0,createdAt:new Date().toISOString(),sentAt:null},tx);
+ await put('mail-outbox',id,{to,subject,text,html,replyTo,attempts:0,createdAt:new Date().toISOString(),sentAt:null},tx);
 }
 export async function queueWelcome(account:any,tx:any){
- const text='Välkommen till Arenan, '+(account.managerName||account.name)+'!\n\nTack för att du vill vara med och testa spelet. Ditt konto och lag är nu skapade:\n'+process.env.PUBLIC_ORIGIN+'\n\nBörja gärna med Nybörjarguiden. Där ser du hur du lär känna truppen, öppnar en kommande match och gör din uppställning. Seriematcher spelas på tisdagar och fredagar, så gå gärna in redan nu och förbered nästa match. Marknaden, träningen, talangjakten, magin och läkaren är också öppna.\n\nDet finns en WhatsApp-grupp där jag lägger ut uppdateringar om spelet. Svara på mejlet eller skicka post till Zagge inne på Arenan om du vill bli tillagd eller om du har frågor.\n\nVi ses i Mambenna!\nZagge och spelledningen';
- await queueMail('welcome-'+account.userId,account.email,'Välkommen till Arenan!',text,tx);
+ const url='https://arenanspelet.com?utm_source=chatgpt.com';
+ const paragraphs=[
+  'Hej '+(account.managerName||account.name)+'!',
+  'Välkommen till Arenan och Mambennas värld! Ditt konto och lag är nu skapade och du är redo att börja din karriär som manager.',
+  'Logga in på '+url,
+  'Vi rekommenderar att du börjar med Nybörjarguiden och tar din tränarlicens. Det är ett bra sätt att lära känna spelets olika funktioner och få en bra start på din managerkarriär.',
+  'Seriematcher spelas på tisdagar och fredagar, så passa gärna på att lära känna din trupp och förbereda din första match.',
+  'Tveka inte att ställa frågor i chatten inne på Arenan. Vi har en trevlig och hjälpsam gemenskap där många erfarna managers gärna delar med sig av tips och råd.',
+  'Det finns också en WhatsApp-grupp där vi diskuterar spelet, delar nyheter och snackar om matcher. Vill du bli tillagd är det bara att svara på det här mejlet eller skicka post till Zagge inne på Arenan.',
+  'Stort lycka till med ditt nya lag och resan mot Kejsarserien!',
+  'Vi ses i Mambenna!',
+  'Zagge och spelledningen'
+ ];
+ const html=paragraphs.map((line,i)=>{
+   const safe=line.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+   if(i===2)return '<p><strong>Logga in på <a href="'+url+'">arenanspelet.com</a>.</strong></p>';
+   return '<p>'+(i===paragraphs.length-1?'<strong>'+safe+'</strong>':safe)+'</p>';
+ }).join('');
+ await queueMail('welcome-'+account.userId,account.email,'Välkommen till Arenan!',paragraphs.join('\n\n'),tx,undefined,html);
  await queueMail('signup-notice-'+account.userId,gameMailbox,'[Arenan] Ny manager registrerad',account.name+' har registrerat ett konto.\nMejl: '+account.email+'\nTelefon: '+(account.phone||'Ej angivet'),tx,account.email);
 }
 export async function queuePasswordReset(account:any,rawToken:string,tx:any){
