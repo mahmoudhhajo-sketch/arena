@@ -17,9 +17,11 @@ Idag är det dags för din första match i Arenan! Gå in på https://arenanspel
 - Glöm inte att fylla reservbänken – Yaraaz Vigil är en våldsam sport och skador är en del av spelet!
 - Se över din taktik och hur du vill ta dig an motståndaren.
 
+Matchen startar kl. 19.00 idag och kan följas live, minut för minut, under cirka en timme och en kvart. Du behöver dock inte vara inloggad eller aktiv under själva matchen. Det räcker att du har gjort din uppställning i förväg, så kan du ta del av resultatet och matchrapporten i efterhand.
+
 Är du osäker på hur något fungerar? Ta gärna en titt på Nybörjarguiden eller fråga i chatten. Det finns gott om hjälpsamma tränare som gärna delar med sig av sina erfarenheter.
 
-Lycka till i premiären!
+Lycka till i premiären – må de kejserliga gudarna stå på din sida!
 
 ${greeting}`
 };
@@ -38,6 +40,7 @@ Dina spelare väntar på dig. Det gör dina motståndare också.
 ${greeting}`
 };
 function render(text:string){
+ text=text.replace('Matchen startar kl. 19.00 idag','<strong>$&</strong>');
  return text.split('\n\n').map(p=>p.startsWith('- ')?'<ul>'+p.split('\n').map(x=>'<li>'+x.slice(2)+'</li>').join('')+'</ul>':'<p>'+p.replace(link,'<a href="'+link+'">arenanspelet.com</a>').replace('\n','<br>')+'</p>').join('');
 }
 
