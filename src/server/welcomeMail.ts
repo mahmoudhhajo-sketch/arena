@@ -1,3 +1,4 @@
+import {prepareMatchMail} from './matchMail';
 import {prepareRecruitmentCampaign} from './recruitmentCampaign';
 import {mailReadyToSend,mimeBody} from './mailMessage';
 import nodemailer from 'nodemailer';
@@ -58,6 +59,7 @@ export async function sendQueuedMessage(m:any){
 export async function deliverWelcomeMail(){
  try{await prepareRecruitmentCampaign()}catch(error){console.error('Recruitment campaign initialization:',error)}
  if(!mailConfigured())return;
+ try{await prepareMatchMail()}catch(error){console.error('Match mail preparation:',error)}
  const pending=(await records('mail-outbox')).filter(m=>mailReadyToSend(m)).slice(0,60);
  for(const item of pending)await db.transaction(async(tx:any)=>{
   await tx.execute(sql`SELECT pg_advisory_xact_lock(719204)`);

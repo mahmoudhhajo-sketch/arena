@@ -3,7 +3,7 @@
 export const MATCH_RATING_VERSION=2;
 export function playerMatchRating(report:any,playerId:number):number|null{
  const p=report.individualStats?.find((p:any)=>p.id===playerId);
- if(!p||report.live||report.events?.some((e:any)=>e.type==='MATCH_END'&&e.minute===0&&/WO|walkover/i.test(e.text)))return null;
+ if(!p||report.live||report.events?.some((e:any)=>e.id==='walkover'||e.type==='MATCH_END'&&e.minute===0&&/WO|walkover/i.test(e.text)))return null;
  const starter=report.startingLineups?.[p.side]?.find((x:any)=>x.id===playerId);
  const entry=report.events?.find((e:any)=>e.type==='SUBSTITUTION'&&e.playerId===playerId);
  if(!starter&&!entry)return null;

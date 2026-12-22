@@ -1,5 +1,5 @@
 export function mailReadyToSend(m:any,now=Date.now()){
- return !!m&&!m.sentAt&&Number(m.attempts||0)<5&&(!m.retryAt||+new Date(m.retryAt)<=now)&&(!m.notBefore||+new Date(m.notBefore)<=now);
+ return !!m&&(!m.expiresAt||now<+new Date(m.expiresAt))&&!m.sentAt&&Number(m.attempts||0)<5&&(!m.retryAt||+new Date(m.retryAt)<=now)&&(!m.notBefore||+new Date(m.notBefore)<=now);
 }
 export function mimeBody(text:string,html?:string){
  const encode=(value:string)=>(Buffer.from(value).toString('base64').match(/.{1,76}/g)||['']).join('\r\n');

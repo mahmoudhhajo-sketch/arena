@@ -1,3 +1,5 @@
+import {formRoll} from './formRoll';
+import {inactiveForm} from '../engine/playerForm';
 import {correctAermirLegend92} from './legendNameCorrection92';
 import {initializeManaStoneLifetimes} from './manaStoneLifetime';
 import {manaStoneIncome} from '../engine/manaArtifacts';
@@ -54,9 +56,9 @@ export async function advanceCalendar(until:Date){
      const gains=trainingStepGains(p.attributes,update.attributes);
      await put('training-gain','gain-'+p.id,{playerId:p.id,clubId:p.clubId,date:at.toISOString(),attributes:gains,before:p.attributes,after:update.attributes},tx);
      for(const key of gains){const from=Math.min(16,Math.round(p.attributes[key])),to=Math.min(16,Math.round(update.attributes[key]));if(from!==to){const rows=trainingReports.get(p.clubId)||[];rows.push(`${p.name}: ${ATTRIBUTE_NAMES_SV[key]} ${QUALITATIVE_ATTRIBUTE_LABELS[from]} → ${QUALITATIVE_ATTRIBUTE_LABELS[to]}`);trainingReports.set(p.clubId,rows)}}
-     // Match participation and performance now adjust form immediately after
-     // each match. Inactive players settle toward ordinary form, never endlessly down.
-     update.form=Math.min(16,Math.max(0,p.form+(dates.length===0?Math.sign(9-p.form):0)));
+     if(!dates.length && +at>=Date.parse('2026-12-27T00:00:00Z')){
+       update.form=inactiveForm(p.form,formRoll(p.id,at.toISOString()));
+     }
      await put('participation','participation-'+p.id,{playerId:p.id,dates:[],appearances:[]},tx);
     }
     if(Object.keys(update).length)await tx.update(players).set(update).where(eq(players.id,p.id));
