@@ -11,7 +11,7 @@ export function homeOptions(race:Race,teams:Team[],previous?:string){
  for(const t of teams)if(!t.isBot)counts.set(t.hometown,(counts.get(t.hometown)||0)+1);
  return PLACES.filter(p=>p.id!=='waarp'&&p.name!==previous&&(p.race===race||p.name==='Berunia')).map(place=>{
   const n=place.name;
-  const size=n==='Berunia'?2.5:place.capital?2:major.has(n)?1.6:cities.has(n)?1.3:remote.has(n)?.7:1;
+  const size=n==='Berunia'?2.5:('capital' in place && place.capital)?2:major.has(n)?1.6:cities.has(n)?1.3:remote.has(n)?.7:1;
   return {place,weight:size/(1+.15*(counts.get(n)||0))};
  });
 }
