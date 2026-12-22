@@ -7,6 +7,7 @@ import { eq, sql } from 'drizzle-orm';
 import { Race, LineupConfig, TacticsConfig, TrainableAttribute } from '../types';
 import { generateStarterSquad } from '../engine/playerGenerator';
 import { generateNewClubSquad } from '../engine/newClubSquad';
+import {drawClubHome} from '../engine/clubHome';
 import { getRandomSettlementForRace, generateProceduralBotClubName } from '../constants/mambenna';
 
 const DEFAULT_TACTICS: TacticsConfig = {
@@ -210,7 +211,7 @@ export async function createHumanClub(params: {
 
 
   // 2. Randomly pick valid settlement for race
-  const settlement = getRandomSettlementForRace(race);
+  const settlement = drawClubHome(race,existingTeams);
 
   // 3. Fill Kejsarserien, then Division 1 Östra and the remaining divisions in order
   const available = (await tx.select().from(clubs).where(eq(clubs.isBot,true)))
