@@ -1,3 +1,4 @@
+import {allRoundAttributes} from '../engine/allRound';
 import {seasonWeather} from './seasonWeather';
 import {awardChampionCluster} from './manaArtifacts';
 import {imperialAuctionEnd} from './auctionTiming';
@@ -168,7 +169,7 @@ export async function releaseMarketPlayers(now:Date){
    // Every race receives the same broad quality curve: roughly 55% useful
    // middle-class players, 20% stronger listings and 25% cheaper prospects.
    const band=nextMarketBand(race,targets[race],auctions,playerById,rotation+i);
-   p.attributes=tuneSpecializedMarketWage(p.attributes,marketBandWage(band),role,Math.random,race,wageSeason);
+   p.attributes=Math.random()<.1?allRoundAttributes(p.attributes,race):tuneSpecializedMarketWage(p.attributes,marketBandWage(band),role,Math.random,race,wageSeason);
    p.wage=calculateWage(p.attributes,wageSeason);
    const {id,positionRatingsWithForm,positionRatingsWithoutForm,...row}=p;
    const [created]=await tx.insert(players).values({...row,clubId:null}).returning();

@@ -1,3 +1,4 @@
+import {strength} from '../engine/strength';
 import {formRoll} from './formRoll';
 import {inactive} from './forfeits';
 import {seasonWeather} from './seasonWeather';
@@ -266,6 +267,17 @@ export function registerExpansion(app:Express){
  }));
  route(app,'post','/api/magic/:clubId',async(req)=>{const cost=Number(req.body.cost);if(!Number.isInteger(cost)||cost<0||cost>100000)throw Error('Ogiltig magikostnad.');await db.update(clubs).set({magicInvestment:cost}).where(eq(clubs.id,req.params.clubId));return{success:true};});
  route(app,'get','/api/economy/:clubId',async(req)=>({ledger:(await records('ledger')).filter(r=>r.clubId===req.params.clubId),scout:await record('scout-'+req.params.clubId),reserved:[...(await records('auction')),...(await records('artifact-auction'))].filter(a=>!a.closed&&a.bidderId===req.params.clubId).reduce((s,a)=>s+a.price,0)}));
+ let strengthCache:{until:number;rows:any[]}|undefined;
+ route(app,'get','/api/statistics/strength',async()=>{
+  if(strengthCache&&strengthCache.until>Date.now())return strengthCache.rows;
+  const [teams,roster,bans]=await Promise.all([db.select().from(clubs),db.select({clubId:players.clubId,attributes:players.attributes,artifacts:players.artifacts,isMercenary:players.isMercenary,isDeceased:players.isDeceased}).from(players),records('moderation-account')]);
+  const banned=new Set(bans.filter(b=>b.banned).map(b=>b.id));
+  const squads=new Map<string,any[]>();
+  for(const p of roster)if(p.clubId){if(!squads.has(p.clubId))squads.set(p.clubId,[]);squads.get(p.clubId)!.push({...p,form:8});}
+  const rows=teams.map(c=>({id:c.id,name:c.name,division:c.division,bot:c.isBot,inactive:banned.has('moderation-account-'+c.userId),...strength(squads.get(c.id)||[])})).sort((a,b)=>b.index-a.index||b.first-a.first||a.name.localeCompare(b.name,'sv'));
+  strengthCache={until:Date.now()+60000,rows};
+  return rows;
+ });
  route(app,'get','/api/statistics',async(req)=>statistics(req.query.division as string,String(req.query.season||"total"),undefined,undefined,req.query.includeBots!=="false",String(req.query.competition||"all")));
  route(app,'get','/api/completed-transfers',async(req)=>{const teams=await db.select().from(clubs),ps=await db.select().from(players),division=String(req.query.division||''),season=String(req.query.season||'total');return (await records('auction')).filter(a=>a.closed&&!a.cancelled&&a.bidderId&&(season==='total'||Number(a.season||1)===Number(season))&&(!division||[a.sellerId,a.bidderId].some(id=>teams.find(c=>c.id===id)?.division===division))).map(a=>{const p=ps.find(p=>p.id===a.playerId);return {...a,season:a.season||1,date:a.endsAt,name:p?.name||'Tidigare spelare',race:p?.race||'human',fromName:teams.find(c=>c.id===a.sellerId)?.name||'Kejsardömets marknad',toName:teams.find(c=>c.id===a.bidderId)?.name||'Okänt lag'};}).sort((a,b)=>+new Date(b.date)-+new Date(a.date));});
 }
